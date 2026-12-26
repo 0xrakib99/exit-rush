@@ -1,39 +1,42 @@
-import 'dart:convert';
-
-import 'package:flutter/foundation.dart';
-import 'package:shared_preferences/shared_preferences.dart';
+import 'package:get/get.dart';
+import 'package:hive/hive.dart';
 
 import '../core/strings.dart';
 import '../models/level_data.dart';
 
-/// Settings (sound / vibration / language) and progression
-/// (unlocked level, stars, best times), persisted with shared_preferences.
-class AppController extends ChangeNotifier {
-  AppController(this._prefs) {
-    _load();
+/// Settings (sound / vibration / language) and progression (unlocked
+/// level, stars), persisted in a Hive box. GetX reactive state.
+class AppController extends GetxController {
+  AppController(this._box) {
+    sound.value = _box.get(_kSound, defaultValue: true) as bool;
+    vibration.value = _box.get(_kVibration, defaultValue: true) as bool;
+    bangla.value = _box.get(_kBangla, defaultValue: false) as bool;
+    unlockedLevel.value = _box.get(_kUnlocked, defaultValue: 1) as int;
+    final rawStars = _box.get(_kStars, defaultValue: const {}) as Map;
+    stars.assignAll(
+      rawStars.map((k, v) => MapEntry(int.parse(k.toString()), v as int)),
+    );
   }
 
-  final SharedPreferences _prefs;
+  final Box<dynamic> _box;
 
   static const _kSound = 'sound';
   static const _kVibration = 'vibration';
   static const _kBangla = 'bangla';
   static const _kUnlocked = 'unlocked_level';
   static const _kStars = 'stars';
-  static const _kBestTimes = 'best_times';
 
-  bool sound = true;
-  bool vibration = true;
-  bool bangla = false;
+  final sound = true.obs;
+  final vibration = true.obs;
+  final bangla = false.obs;
 
   /// Highest level number the player may open (1-based).
-  int unlockedLevel = 1;
-  final Map<int, int> stars = {};
-  final Map<int, int> bestTimes = {};
+  final unlockedLevel = 1.obs;
+  final stars = <int, int>{}.obs;
 
-  AppStrings get strings => AppStrings(bangla);
+  AppStrings get strings => AppStrings(bangla.value);
   int get totalStars => stars.values.fold(0, (a, b) => a + b);
-  bool isUnlocked(int levelNumber) => levelNumber <= unlockedLevel;
+  bool isUnlocked(int levelNumber) => levelNumber <= unlockedLevel.value;
 
   /// First unlocked level that has not been finished yet,
   /// or the last level when everything is done.
@@ -46,77 +49,45 @@ class AppController extends ChangeNotifier {
     return kLevels.last.number;
   }
 
-  void _load() {
-    sound = _prefs.getBool(_kSound) ?? true;
-    vibration = _prefs.getBool(_kVibration) ?? true;
-    bangla = _prefs.getBool(_kBangla) ?? false;
-    unlockedLevel = _prefs.getInt(_kUnlocked) ?? 1;
-    stars.addAll(_decodeIntMap(_prefs.getString(_kStars)));
-    bestTimes.addAll(_decodeIntMap(_prefs.getString(_kBestTimes)));
-  }
-
-  Map<int, int> _decodeIntMap(String? raw) {
-    if (raw == null || raw.isEmpty) return {};
-    try {
-      final decoded = jsonDecode(raw) as Map<String, dynamic>;
-      return decoded.map((k, v) => MapEntry(int.parse(k), (v as num).toInt()));
-    } catch (_) {
-      return {};
-    }
-  }
-
-  String _encodeIntMap(Map<int, int> map) =>
-      jsonEncode(map.map((k, v) => MapEntry(k.toString(), v)));
-
   Future<void> setSound(bool value) async {
-    sound = value;
-    notifyListeners();
-    await _prefs.setBool(_kSound, value);
+    sound.value = value;
+    await _box.put(_kSound, value);
   }
 
   Future<void> setVibration(bool value) async {
-    vibration = value;
-    notifyListeners();
-    await _prefs.setBool(_kVibration, value);
+    vibration.value = value;
+    await _box.put(_kVibration, value);
   }
 
   Future<void> setBangla(bool value) async {
-    bangla = value;
-    notifyListeners();
-    await _prefs.setBool(_kBangla, value);
+    bangla.value = value;
+    await _box.put(_kBangla, value);
   }
 
-  /// Record a win: keep the best stars / fastest time and unlock the next
-  /// level. Returns true when this win finished the final level.
+  /// Record a win: keep the best stars and unlock the next level.
+  /// Returns true when this win finished the final level.
   Future<bool> recordWin({
     required int levelNumber,
     required int earnedStars,
-    required int elapsedSeconds,
   }) async {
     if (earnedStars > (stars[levelNumber] ?? 0)) {
       stars[levelNumber] = earnedStars;
     }
-    final previousBest = bestTimes[levelNumber];
-    if (previousBest == null || elapsedSeconds < previousBest) {
-      bestTimes[levelNumber] = elapsedSeconds;
+    if (levelNumber >= unlockedLevel.value && levelNumber < kLevels.length) {
+      unlockedLevel.value = levelNumber + 1;
     }
-    if (levelNumber >= unlockedLevel && levelNumber < kLevels.length) {
-      unlockedLevel = levelNumber + 1;
-    }
-    notifyListeners();
-    await _prefs.setInt(_kUnlocked, unlockedLevel);
-    await _prefs.setString(_kStars, _encodeIntMap(stars));
-    await _prefs.setString(_kBestTimes, _encodeIntMap(bestTimes));
+    await _box.put(_kUnlocked, unlockedLevel.value);
+    await _box.put(
+      _kStars,
+      stars.map((k, v) => MapEntry(k.toString(), v)),
+    );
     return levelNumber >= kLevels.length;
   }
 
   Future<void> resetProgress() async {
-    unlockedLevel = 1;
+    unlockedLevel.value = 1;
     stars.clear();
-    bestTimes.clear();
-    notifyListeners();
-    await _prefs.setInt(_kUnlocked, 1);
-    await _prefs.remove(_kStars);
-    await _prefs.remove(_kBestTimes);
+    await _box.put(_kUnlocked, 1);
+    await _box.delete(_kStars);
   }
 }

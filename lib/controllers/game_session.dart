@@ -1,143 +1,112 @@
 import '../models/level_data.dart';
 
-enum GameStatus { playing, paused, won, lost }
+enum GameStatus { playing, won, lost }
 
-enum MoveResult {
-  moved,
-  blockedWall,
-  blockedLocked,
-  collectedCoin,
-  collectedKey,
-  hitEnemy,
-  won,
-  ignored,
-}
+enum TapResult { cleared, blocked, ignored }
 
-class Enemy {
-  Enemy(this.pos, this.direction);
-  GridPos pos;
-  GridPos direction;
-}
-
-/// Pure game logic for one attempt at a level. No timers, no widgets,
+/// Pure Neon Arrow Maze logic for one attempt. No widgets, no timers,
 /// so every rule is unit-testable.
+///
+/// Tap an arrow: if its exit ray is clear it flies out and pops its
+/// balloon; if another arrow blocks the ray it stays and you lose a
+/// heart. Clear every arrow to win; lose all 3 hearts and it is over.
 class GameSession {
-  GameSession(this.level) {
+  GameSession(this.spec, {List<ArrowPath>? arrows})
+      : _allArrows = arrows ?? generateLevel(spec) {
     reset();
   }
 
-  final LevelData level;
+  final LevelSpec spec;
+  final List<ArrowPath> _allArrows;
 
-  late GridPos player;
-  late List<Enemy> enemies;
-  late Set<GridPos> collectedCoins;
-  late bool hasKey;
-  late int moves;
-  late int lives;
-  late int timeLeft;
+  late List<ArrowPath> remaining;
+  late int hearts;
+  late int streak;
+  late int bestStreak;
+  late int heartsLost;
+  late int hintsLeft;
   late GameStatus status;
 
-  int get coinsCollected => collectedCoins.length;
-  int get totalCoins => level.coins.length;
-  int get elapsed => level.timeLimit - timeLeft;
+  /// Arrow currently highlighted by a hint, if any.
+  int? hintArrowId;
 
-  /// 1 star for escaping, +1 for every coin, +1 for finishing fast
-  /// (at least 40% of the time left).
+  int get totalArrows => _allArrows.length;
+  int get cleared => totalArrows - remaining.length;
+
+  /// Balloons pop one per cleared arrow.
+  int get balloonsPopped => cleared;
+  int get totalBalloons => totalArrows;
+
+  /// 0..100, shown in the header progress pill.
+  int get progressPercent =>
+      totalArrows == 0 ? 100 : (cleared * 100) ~/ totalArrows;
+
+  /// The (+3 crown) bonus: earned with a streak of 5 or more.
+  int get crownBonus => bestStreak >= 5 ? 3 : 0;
+
+  /// 3 stars with no heart lost, 2 with one lost, 1 otherwise.
   int get stars {
     if (status != GameStatus.won) return 0;
-    var s = 1;
-    if (totalCoins > 0 && coinsCollected == totalCoins) s++;
-    if (timeLeft * 5 >= level.timeLimit * 2) s++;
-    return s;
+    if (heartsLost == 0) return 3;
+    if (heartsLost == 1) return 2;
+    return 1;
   }
 
   void reset() {
-    player = level.start;
-    enemies = level.enemies.map((e) => Enemy(e.pos, e.direction)).toList();
-    collectedCoins = <GridPos>{};
-    hasKey = false;
-    moves = 0;
-    lives = 3;
-    timeLeft = level.timeLimit;
+    remaining = List<ArrowPath>.of(_allArrows);
+    hearts = 3;
+    streak = 0;
+    bestStreak = 0;
+    heartsLost = 0;
+    hintsLeft = 3;
     status = GameStatus.playing;
+    hintArrowId = null;
   }
 
-  void pause() {
-    if (status == GameStatus.playing) status = GameStatus.paused;
+  ArrowPath? arrowAt(GridPos pos) {
+    for (final arrow in remaining) {
+      if (arrow.occupies(pos)) return arrow;
+    }
+    return null;
   }
 
-  void resume() {
-    if (status == GameStatus.paused) status = GameStatus.playing;
-  }
+  bool canClear(ArrowPath arrow) => isClear(spec, arrow, remaining);
 
-  MoveResult move(GridPos dir) {
-    if (status != GameStatus.playing) return MoveResult.ignored;
-    final next = player + dir;
-    if (level.isWall(next)) return MoveResult.blockedWall;
-    if (next == level.exit && level.requiresKey && !hasKey) {
-      return MoveResult.blockedLocked;
-    }
-    player = next;
-    moves++;
-
-    if (enemies.any((e) => e.pos == player)) {
-      return _hitEnemy();
-    }
-    if (next == level.key && !hasKey) {
-      hasKey = true;
-      return MoveResult.collectedKey;
-    }
-    if (level.cellAt(next) == 'C' && !collectedCoins.contains(next)) {
-      collectedCoins.add(next);
-      return MoveResult.collectedCoin;
-    }
-    if (next == level.exit) {
-      status = GameStatus.won;
-      return MoveResult.won;
-    }
-    return MoveResult.moved;
-  }
-
-  /// One second of countdown. Returns true when time ran out.
-  bool tickSecond() {
-    if (status != GameStatus.playing) return false;
-    timeLeft--;
-    if (timeLeft <= 0) {
-      timeLeft = 0;
-      status = GameStatus.lost;
-      return true;
-    }
-    return false;
-  }
-
-  /// Move every enemy one step, bouncing off walls.
-  /// Returns true when an enemy caught the player.
-  bool tickEnemies() {
-    if (status != GameStatus.playing) return false;
-    for (final enemy in enemies) {
-      var next = enemy.pos + enemy.direction;
-      if (level.isWall(next) || next == level.exit) {
-        enemy.direction = GridPos(-enemy.direction.x, -enemy.direction.y);
-        next = enemy.pos + enemy.direction;
-        if (level.isWall(next) || next == level.exit) continue;
+  /// Tap an arrow by id. A clear arrow is removed at once in the
+  /// model; the widget animates a copy flying out.
+  TapResult tapArrow(int arrowId) {
+    if (status != GameStatus.playing) return TapResult.ignored;
+    final arrow = remaining.where((a) => a.id == arrowId).firstOrNull;
+    if (arrow == null) return TapResult.ignored;
+    if (!canClear(arrow)) {
+      hearts--;
+      heartsLost++;
+      streak = 0;
+      if (hearts <= 0) {
+        hearts = 0;
+        status = GameStatus.lost;
       }
-      enemy.pos = next;
+      return TapResult.blocked;
     }
-    if (enemies.any((e) => e.pos == player)) {
-      _hitEnemy();
-      return true;
-    }
-    return false;
+    remaining.remove(arrow);
+    if (hintArrowId == arrowId) hintArrowId = null;
+    streak++;
+    if (streak > bestStreak) bestStreak = streak;
+    if (remaining.isEmpty) status = GameStatus.won;
+    return TapResult.cleared;
   }
 
-  MoveResult _hitEnemy() {
-    lives--;
-    if (lives <= 0) {
-      status = GameStatus.lost;
-    } else {
-      // Respawn at the start; coins and key already earned are kept.
-      player = level.start;
+  /// Highlight one arrow that can clear right now. Returns its id,
+  /// or null when no hints are left / nothing can move.
+  int? useHint() {
+    if (status != GameStatus.playing || hintsLeft <= 0) return null;
+    for (final arrow in remaining) {
+      if (canClear(arrow)) {
+        hintsLeft--;
+        hintArrowId = arrow.id;
+        return arrow.id;
+      }
     }
-    return MoveResult.hitEnemy;
+    return null;
   }
 }

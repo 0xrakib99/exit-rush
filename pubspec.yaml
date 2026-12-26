@@ -1,7 +1,7 @@
 name: exit_rush
-description: "EXIT RUSH — a fast escape maze game. Beat the timer, grab the key, dodge the enemies, escape through the door."
+description: "EXIT RUSH — Neon Arrow Maze. Tap the neon arrows out, pop every balloon, keep your 3 hearts and clear all 36 levels with the cat."
 publish_to: 'none'
-version: 1.0.0+1
+version: 1.0.0+2
 
 environment:
   sdk: ^3.12.2
@@ -10,7 +10,10 @@ dependencies:
   flutter:
     sdk: flutter
   cupertino_icons: ^1.0.8
-  shared_preferences: ^2.3.2
+  get: ^4.7.3
+  hive: ^2.2.3
+  hive_flutter: ^1.1.0
+  audioplayers: ^6.8.1
 
 dev_dependencies:
   flutter_test:
@@ -19,3 +22,5 @@ dev_dependencies:
 
 flutter:
   uses-material-design: true
+  assets:
+    - assets/audio/

@@ -1,271 +1,253 @@
+import 'dart:io';
+
 import 'package:exit_rush/controllers/app_controller.dart';
 import 'package:exit_rush/controllers/game_session.dart';
 import 'package:exit_rush/models/level_data.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:shared_preferences/shared_preferences.dart';
+import 'package:hive/hive.dart';
 
-/// Breadth-first search over non-wall cells (enemies ignored).
-Set<GridPos> reachable(LevelData level, GridPos from) {
-  final seen = <GridPos>{from};
-  final queue = <GridPos>[from];
-  while (queue.isNotEmpty) {
-    final current = queue.removeAt(0);
-    for (final dir in const [
-      GridPos(1, 0),
-      GridPos(-1, 0),
-      GridPos(0, 1),
-      GridPos(0, -1),
-    ]) {
-      final next = current + dir;
-      if (!level.isWall(next) && !seen.contains(next)) {
-        seen.add(next);
-        queue.add(next);
-      }
-    }
-  }
-  return seen;
-}
+LevelSpec spec({int cols = 5, int rows = 4, int arrows = 2}) => LevelSpec(
+      number: 99,
+      difficulty: Difficulty.easy,
+      cols: cols,
+      rows: rows,
+      arrowCount: arrows,
+      minLength: 2,
+      maxLength: 3,
+      seed: 1,
+    );
 
-LevelData custom(List<String> rows, {int time = 30}) =>
-    LevelData(number: 99, timeLimit: time, rows: rows);
+ArrowPath arrow(int id, List<GridPos> cells, GridPos dir) =>
+    ArrowPath(id: id, cells: cells, direction: dir, colorIndex: id % 7);
 
 void main() {
-  group('level data validity', () {
-    test('there are exactly 12 levels numbered 1..12', () {
-      expect(kLevels.length, 12);
-      for (var i = 0; i < kLevels.length; i++) {
+  group('level generation and solver', () {
+    test('36 levels: 12 Easy, 12 Medium, 12 Hard', () {
+      expect(kLevels.length, 36);
+      for (var i = 0; i < 36; i++) {
         expect(kLevels[i].number, i + 1);
+        expect(kLevels[i].difficulty, Difficulty.values[i ~/ 12]);
       }
+      // Reference goal: level 1 pops 12 balloons.
+      expect(kLevels.first.arrowCount, 12);
+      expect(kLevels[12].arrowCount, greaterThan(kLevels.first.arrowCount));
+      expect(kLevels[24].arrowCount, greaterThan(kLevels[12].arrowCount));
     });
 
     for (final level in kLevels) {
-      test('level ${level.number} is solvable and fully reachable', () {
-        // Rectangular grid, exactly one start and one exit.
-        for (final row in level.rows) {
-          expect(row.length, level.width);
-        }
-        final all = level.rows.join();
-        expect('S'.allMatches(all).length, 1);
-        expect('E'.allMatches(all).length, 1);
-        expect(level.coins, isNotEmpty);
-        expect(level.timeLimit, greaterThan(0));
-
-        final fromStart = reachable(level, level.start);
-        // Every floor cell is reachable (no sealed pockets).
-        for (var y = 0; y < level.height; y++) {
-          for (var x = 0; x < level.width; x++) {
-            final pos = GridPos(x, y);
-            if (!level.isWall(pos)) {
-              expect(
-                fromStart,
-                contains(pos),
-                reason: 'cell $pos in level ${level.number} unreachable',
-              );
-            }
+      test('level ${level.number} (${level.difficulty.name}) is clearable',
+          () {
+        final arrows = generateLevel(level);
+        expect(arrows.length, level.arrowCount);
+        // No two arrows share a cell; every cell is on the board.
+        final seen = <GridPos>{};
+        for (final a in arrows) {
+          expect(a.cells.length, greaterThanOrEqualTo(level.minLength));
+          for (final cell in a.cells) {
+            expect(seen.add(cell), isTrue, reason: 'overlap at $cell');
+            expect(cell.x, inInclusiveRange(0, level.cols - 1));
+            expect(cell.y, inInclusiveRange(0, level.rows - 1));
           }
+          // Head direction matches the last step of the path.
+          final step = GridPos(
+            a.head.x - a.cells[a.cells.length - 2].x,
+            a.head.y - a.cells[a.cells.length - 2].y,
+          );
+          expect(step, a.direction);
         }
-        // Exit, key and every coin reachable.
-        expect(fromStart, contains(level.exit));
-        for (final coin in level.coins) {
-          expect(fromStart, contains(coin));
+        // Solver proves the level clearable...
+        final order = solveLevel(level, arrows);
+        expect(order, isNotNull);
+        expect(order!.length, arrows.length);
+        // ...and replaying that order through the real game wins
+        // without losing a heart.
+        final session = GameSession(level, arrows: arrows);
+        for (final id in order) {
+          expect(session.tapArrow(id), TapResult.cleared);
         }
-        if (level.requiresKey) {
-          expect(fromStart, contains(level.key));
-          // And from the key the exit is reachable too.
-          expect(reachable(level, level.key!), contains(level.exit));
-        }
+        expect(session.status, GameStatus.won);
+        expect(session.hearts, 3);
+        expect(session.balloonsPopped, session.totalBalloons);
+        expect(session.progressPercent, 100);
+        expect(session.stars, 3);
       });
     }
 
-    test('later levels add keys and enemies', () {
-      expect(kLevels.first.requiresKey, isFalse);
-      expect(kLevels.first.enemies, isEmpty);
-      expect(
-        kLevels.where((l) => l.requiresKey).length,
-        greaterThanOrEqualTo(6),
-      );
-      expect(kLevels.last.enemies.length, greaterThanOrEqualTo(3));
+    test('generation is deterministic per level', () {
+      final a = generateLevel(kLevels[20]);
+      final b = generateLevel(kLevels[20]);
+      expect(a.length, b.length);
+      for (var i = 0; i < a.length; i++) {
+        expect(a[i].cells, b[i].cells);
+        expect(a[i].direction, b[i].direction);
+      }
     });
   });
 
-  group('game logic', () {
-    test('walls block movement and do not count as moves', () {
-      final session = GameSession(custom(['#####', '#S.E#', '#####']));
-      expect(session.move(const GridPos(0, -1)), MoveResult.blockedWall);
-      expect(session.moves, 0);
-      expect(session.player, const GridPos(1, 1));
+  group('tap rules', () {
+    // A points right but B sits on its exit ray; B points down, free.
+    GameSession blockedSetup() => GameSession(
+          spec(),
+          arrows: [
+            arrow(0, const [GridPos(0, 1), GridPos(1, 1), GridPos(2, 1)],
+                const GridPos(1, 0)),
+            arrow(1, const [GridPos(4, 0), GridPos(4, 1)],
+                const GridPos(0, 1)),
+          ],
+        );
+
+    test('blocked tap stays and loses a heart', () {
+      final session = blockedSetup();
+      expect(session.tapArrow(0), TapResult.blocked);
+      expect(session.hearts, 2);
+      expect(session.remaining.length, 2);
+      expect(session.balloonsPopped, 0);
+      expect(session.progressPercent, 0);
+      expect(session.status, GameStatus.playing);
     });
 
-    test('moving collects coins and reaching the exit wins', () {
-      final session = GameSession(custom(['######', '#S.CE#', '######']));
-      expect(session.move(const GridPos(1, 0)), MoveResult.moved);
-      expect(session.move(const GridPos(1, 0)), MoveResult.collectedCoin);
-      expect(session.coinsCollected, 1);
-      expect(session.move(const GridPos(1, 0)), MoveResult.won);
+    test('clear tap removes the arrow and pops its balloon', () {
+      final session = blockedSetup();
+      expect(session.tapArrow(1), TapResult.cleared);
+      expect(session.remaining.length, 1);
+      expect(session.balloonsPopped, 1);
+      expect(session.totalBalloons, 2);
+      expect(session.progressPercent, 50);
+      expect(session.streak, 1);
+      // Now A's ray is free.
+      expect(session.tapArrow(0), TapResult.cleared);
       expect(session.status, GameStatus.won);
-      expect(session.moves, 3);
-      // Fast + all coins = 3 stars.
       expect(session.stars, 3);
     });
 
-    test('locked exit blocks until the key is collected', () {
-      final session = GameSession(custom(['#######', '#S.E.K#', '#######']));
-      session.move(const GridPos(1, 0));
-      expect(session.move(const GridPos(1, 0)), MoveResult.blockedLocked);
+    test('three blocked taps lose the game', () {
+      final session = blockedSetup();
+      session.tapArrow(0);
+      session.tapArrow(0);
       expect(session.status, GameStatus.playing);
-      // Walk around is impossible in this corridor, so use a loop level.
-      final loop = GameSession(
-        custom(['#######', '#S..KE#', '#.....#', '#######']),
-      );
-      loop.move(const GridPos(1, 0));
-      loop.move(const GridPos(1, 0));
-      expect(loop.move(const GridPos(1, 0)), MoveResult.collectedKey);
-      expect(loop.hasKey, isTrue);
-      expect(loop.move(const GridPos(1, 0)), MoveResult.won);
-    });
-
-    test('enemy touch costs a life and respawns; three hits lose', () {
-      final session = GameSession(custom(['#######', '#S.>.E#', '#######']));
-      session.move(const GridPos(1, 0));
-      expect(session.move(const GridPos(1, 0)), MoveResult.hitEnemy);
-      expect(session.lives, 2);
-      expect(session.player, session.level.start);
-      expect(session.status, GameStatus.playing);
-
-      session.move(const GridPos(1, 0));
-      session.move(const GridPos(1, 0));
-      expect(session.lives, 1);
-      session.move(const GridPos(1, 0));
-      session.move(const GridPos(1, 0));
-      expect(session.lives, 0);
+      expect(session.tapArrow(0), TapResult.blocked);
+      expect(session.hearts, 0);
       expect(session.status, GameStatus.lost);
+      expect(session.tapArrow(1), TapResult.ignored);
     });
 
-    test('enemies patrol, bounce off walls and can catch the player', () {
-      final session = GameSession(custom(['########', '#S..>#.E', '########']));
-      // Enemy at x=4 moving right hits the wall at x=5 and reverses.
-      session.tickEnemies();
-      expect(session.enemies.single.pos, const GridPos(3, 1));
-      session.tickEnemies();
-      expect(session.enemies.single.pos, const GridPos(2, 1));
-      final caught = session.tickEnemies();
-      expect(caught, isTrue);
-      expect(session.lives, 2);
+    test('hint highlights a free arrow and runs out', () {
+      final session = blockedSetup();
+      expect(session.hintsLeft, 3);
+      final hinted = session.useHint();
+      expect(hinted, 1); // only B can clear
+      expect(session.hintArrowId, 1);
+      expect(session.hintsLeft, 2);
+      session.tapArrow(1);
+      expect(session.hintArrowId, isNull);
+      session.useHint();
+      session.useHint();
+      expect(session.hintsLeft, 0);
+      expect(session.useHint(), isNull);
     });
 
-    test('timer countdown loses at zero; pause freezes everything', () {
-      final session = GameSession(custom(['#####', '#S.E#', '#####'], time: 2));
-      session.pause();
-      expect(session.tickSecond(), isFalse);
-      expect(session.timeLeft, 2);
-      expect(session.move(const GridPos(1, 0)), MoveResult.ignored);
-      session.resume();
-      expect(session.tickSecond(), isFalse);
-      expect(session.tickSecond(), isTrue);
-      expect(session.status, GameStatus.lost);
+    test('streak builds, blocked resets, 5 earns crown +3', () {
+      final arrows = [
+        for (var r = 0; r < 6; r++)
+          arrow(r, [GridPos(0, r), GridPos(1, r), GridPos(2, r)],
+              const GridPos(1, 0)),
+      ];
+      final session = GameSession(spec(cols: 6, rows: 6, arrows: 6),
+          arrows: arrows);
+      for (var r = 0; r < 5; r++) {
+        expect(session.tapArrow(r), TapResult.cleared);
+      }
+      expect(session.streak, 5);
+      expect(session.crownBonus, 3);
+      expect(session.progressPercent, 83);
+      expect(session.tapArrow(5), TapResult.cleared);
+      expect(session.status, GameStatus.won);
+      expect(session.bestStreak, 6);
+
+      final reset = blockedSetup();
+      reset.tapArrow(1);
+      expect(reset.streak, 1);
+      // A is free now, so craft a fresh blocked case for the reset:
+      final again = blockedSetup();
+      again.tapArrow(0); // blocked from streak 0
+      expect(again.streak, 0);
+      again.tapArrow(1); // clear, streak 1
+      expect(again.streak, 1);
     });
 
-    test('restart resets the attempt', () {
-      final session = GameSession(kLevels.first);
-      session.move(const GridPos(1, 0));
-      session.tickSecond();
+    test('stars drop with hearts lost; restart resets', () {
+      final session = blockedSetup();
+      session.tapArrow(0); // lose a heart
+      session.tapArrow(1);
+      session.tapArrow(0);
+      expect(session.status, GameStatus.won);
+      expect(session.stars, 2);
+
       session.reset();
-      expect(session.player, kLevels.first.start);
-      expect(session.moves, 0);
-      expect(session.lives, 3);
-      expect(session.timeLeft, kLevels.first.timeLimit);
-      expect(session.status, GameStatus.playing);
-    });
-
-    test('slow win without all coins earns one star', () {
-      final session = GameSession(
-        custom(['#######', '#S..CE#', '#######'], time: 10),
-      );
-      for (var i = 0; i < 7; i++) {
-        session.tickSecond();
-      }
-      session.move(const GridPos(1, 0));
-      session.move(const GridPos(1, 0));
-      // Skip the coin by... corridor forces it; instead verify star maths
-      // on a level where the coin is off the path.
-      final detour = GameSession(
-        custom(['#######', '#S...E#', '#.C####', '#######'], time: 10),
-      );
-      for (var i = 0; i < 7; i++) {
-        detour.tickSecond();
-      }
-      for (var i = 0; i < 4; i++) {
-        detour.move(const GridPos(1, 0));
-      }
-      expect(detour.status, GameStatus.won);
-      expect(detour.stars, 1);
+      expect(session.hearts, 3);
+      expect(session.remaining.length, 2);
+      expect(session.streak, 0);
+      expect(session.hintsLeft, 3);
       expect(session.status, GameStatus.playing);
     });
   });
 
-  group('progression and settings persistence', () {
-    setUp(() {
-      SharedPreferences.setMockInitialValues({});
+  group('Hive persistence and settings', () {
+    late Directory dir;
+    late Box<dynamic> box;
+
+    setUp(() async {
+      dir = await Directory.systemTemp.createTemp('exit_rush_test');
+      Hive.init(dir.path);
+      box = await Hive.openBox<dynamic>('exit_rush_test');
     });
 
-    test('winning unlocks the next level and keeps best stars/time', () async {
-      final prefs = await SharedPreferences.getInstance();
-      final controller = AppController(prefs);
-      expect(controller.unlockedLevel, 1);
-      expect(controller.isUnlocked(2), isFalse);
-      expect(controller.nextPlayLevel, 1);
+    tearDown(() async {
+      await box.close();
+      await Hive.close();
+      await dir.delete(recursive: true);
+    });
 
-      await controller.recordWin(
-        levelNumber: 1,
-        earnedStars: 2,
-        elapsedSeconds: 30,
-      );
-      expect(controller.unlockedLevel, 2);
-      expect(controller.isUnlocked(2), isTrue);
-      expect(controller.stars[1], 2);
-      expect(controller.bestTimes[1], 30);
-      expect(controller.nextPlayLevel, 2);
+    test('winning unlocks the next level and keeps best stars', () async {
+      final app = AppController(box);
+      expect(app.unlockedLevel.value, 1);
+      expect(app.isUnlocked(2), isFalse);
+      expect(app.nextPlayLevel, 1);
 
-      // A worse replay does not lower stars or raise best time.
-      await controller.recordWin(
-        levelNumber: 1,
-        earnedStars: 1,
-        elapsedSeconds: 45,
-      );
-      expect(controller.stars[1], 2);
-      expect(controller.bestTimes[1], 30);
+      await app.recordWin(levelNumber: 1, earnedStars: 2);
+      expect(app.unlockedLevel.value, 2);
+      expect(app.stars[1], 2);
+      expect(app.nextPlayLevel, 2);
 
-      // Reload from the same store: everything persisted.
-      final reloaded = AppController(prefs);
-      expect(reloaded.unlockedLevel, 2);
+      // A worse replay does not lower the stars.
+      await app.recordWin(levelNumber: 1, earnedStars: 1);
+      expect(app.stars[1], 2);
+
+      // Reload from the same Hive box: everything persisted.
+      final reloaded = AppController(box);
+      expect(reloaded.unlockedLevel.value, 2);
       expect(reloaded.stars[1], 2);
-      expect(reloaded.bestTimes[1], 30);
       expect(reloaded.totalStars, 2);
     });
 
     test('settings persist and reset clears only progress', () async {
-      final prefs = await SharedPreferences.getInstance();
-      final controller = AppController(prefs);
-      await controller.setSound(false);
-      await controller.setVibration(false);
-      await controller.setBangla(true);
-      await controller.recordWin(
-        levelNumber: 1,
-        earnedStars: 3,
-        elapsedSeconds: 20,
-      );
+      final app = AppController(box);
+      await app.setSound(false);
+      await app.setVibration(false);
+      await app.setBangla(true);
+      await app.recordWin(levelNumber: 1, earnedStars: 3);
 
-      final reloaded = AppController(prefs);
-      expect(reloaded.sound, isFalse);
-      expect(reloaded.vibration, isFalse);
-      expect(reloaded.bangla, isTrue);
+      final reloaded = AppController(box);
+      expect(reloaded.sound.value, isFalse);
+      expect(reloaded.vibration.value, isFalse);
+      expect(reloaded.bangla.value, isTrue);
       expect(reloaded.strings.play, 'খেলো');
+      expect(reloaded.strings.streakMessage(10), 'অসাধারণ! টানা 10টা!');
 
       await reloaded.resetProgress();
-      expect(reloaded.unlockedLevel, 1);
+      expect(reloaded.unlockedLevel.value, 1);
       expect(reloaded.stars, isEmpty);
-      expect(reloaded.bestTimes, isEmpty);
-      expect(reloaded.bangla, isTrue);
+      expect(reloaded.bangla.value, isTrue);
     });
   });
 }
