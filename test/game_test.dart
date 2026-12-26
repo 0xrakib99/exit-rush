@@ -7,15 +7,15 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:hive/hive.dart';
 
 LevelSpec spec({int cols = 5, int rows = 4, int arrows = 2}) => LevelSpec(
-      number: 99,
-      difficulty: Difficulty.easy,
-      cols: cols,
-      rows: rows,
-      arrowCount: arrows,
-      minLength: 2,
-      maxLength: 3,
-      seed: 1,
-    );
+  number: 99,
+  difficulty: Difficulty.easy,
+  cols: cols,
+  rows: rows,
+  arrowCount: arrows,
+  minLength: 2,
+  maxLength: 3,
+  seed: 1,
+);
 
 ArrowPath arrow(int id, List<GridPos> cells, GridPos dir) =>
     ArrowPath(id: id, cells: cells, direction: dir, colorIndex: id % 7);
@@ -28,15 +28,16 @@ void main() {
         expect(kLevels[i].number, i + 1);
         expect(kLevels[i].difficulty, Difficulty.values[i ~/ 12]);
       }
-      // Reference goal: level 1 pops 12 balloons.
-      expect(kLevels.first.arrowCount, 12);
+      // v4: bigger board, more arrows. Level 1 pops 18 balloons.
+      expect(kLevels.first.arrowCount, 18);
+      expect(kLevels.first.cols, 9);
+      expect(kLevels.first.rows, 12);
       expect(kLevels[12].arrowCount, greaterThan(kLevels.first.arrowCount));
       expect(kLevels[24].arrowCount, greaterThan(kLevels[12].arrowCount));
     });
 
     for (final level in kLevels) {
-      test('level ${level.number} (${level.difficulty.name}) is clearable',
-          () {
+      test('level ${level.number} (${level.difficulty.name}) is clearable', () {
         final arrows = generateLevel(level);
         expect(arrows.length, level.arrowCount);
         // No two arrows share a cell; every cell is on the board.
@@ -87,14 +88,16 @@ void main() {
   group('tap rules', () {
     // A points right but B sits on its exit ray; B points down, free.
     GameSession blockedSetup() => GameSession(
-          spec(),
-          arrows: [
-            arrow(0, const [GridPos(0, 1), GridPos(1, 1), GridPos(2, 1)],
-                const GridPos(1, 0)),
-            arrow(1, const [GridPos(4, 0), GridPos(4, 1)],
-                const GridPos(0, 1)),
-          ],
-        );
+      spec(),
+      arrows: [
+        arrow(0, const [
+          GridPos(0, 1),
+          GridPos(1, 1),
+          GridPos(2, 1),
+        ], const GridPos(1, 0)),
+        arrow(1, const [GridPos(4, 0), GridPos(4, 1)], const GridPos(0, 1)),
+      ],
+    );
 
     test('blocked tap stays and loses a heart', () {
       final session = blockedSetup();
@@ -149,11 +152,16 @@ void main() {
     test('streak builds, blocked resets, 5 earns crown +3', () {
       final arrows = [
         for (var r = 0; r < 6; r++)
-          arrow(r, [GridPos(0, r), GridPos(1, r), GridPos(2, r)],
-              const GridPos(1, 0)),
+          arrow(r, [
+            GridPos(0, r),
+            GridPos(1, r),
+            GridPos(2, r),
+          ], const GridPos(1, 0)),
       ];
-      final session = GameSession(spec(cols: 6, rows: 6, arrows: 6),
-          arrows: arrows);
+      final session = GameSession(
+        spec(cols: 6, rows: 6, arrows: 6),
+        arrows: arrows,
+      );
       for (var r = 0; r < 5; r++) {
         expect(session.tapArrow(r), TapResult.cleared);
       }

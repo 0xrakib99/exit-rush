@@ -2,15 +2,16 @@ import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 
 import '../controllers/app_controller.dart';
+import '../models/level_data.dart';
+import '../services/sound_service.dart';
 import '../widgets/balloon_cat.dart';
 import '../widgets/neon_button.dart';
+import 'game_screen.dart';
 
 /// Pause, level-complete and game-over screens, in the same dark
-/// teal neon style with the cat mascot and balloons.
+/// teal neon style with the cat mascot.
 
-Widget _panel({
-  required Widget child,
-}) {
+Widget _panel({required Widget child}) {
   return Center(
     child: SingleChildScrollView(
       padding: const EdgeInsets.symmetric(horizontal: 28, vertical: 24),
@@ -34,17 +35,30 @@ Widget _panel({
 }
 
 Widget _mascotRow() {
-  return const Row(
-    mainAxisAlignment: MainAxisAlignment.center,
-    crossAxisAlignment: CrossAxisAlignment.end,
-    children: [
-      BalloonWidget(color: Color(0xFFFF3B6B), size: 34),
-      SizedBox(width: 4),
-      CatWidget(size: 88),
-      SizedBox(width: 4),
-      BalloonWidget(color: Color(0xFFFFD93B), size: 34),
-    ],
+  return const CatWidget(size: 88);
+}
+
+/// Navigate to a fresh attempt of [levelNumber] from the end
+/// screen's OWN live context. (v4 fix: the old onRetry/onNext/
+/// onHome callbacks captured the GameScreen context, which is
+/// disposed by pushReplacement, so every end-screen button threw
+/// on a deactivated ancestor and did nothing on the phone.)
+void _openLevel(
+  BuildContext context, {
+  required AppController app,
+  required SoundService sound,
+  required int levelNumber,
+}) {
+  Navigator.of(context).pushReplacement(
+    MaterialPageRoute<void>(
+      builder: (_) =>
+          GameScreen(app: app, sound: sound, levelNumber: levelNumber),
+    ),
   );
+}
+
+void _goHome(BuildContext context) {
+  Navigator.of(context).popUntil((route) => route.isFirst);
 }
 
 class PauseScreen extends StatelessWidget {
@@ -77,6 +91,7 @@ class PauseScreen extends StatelessWidget {
                 ),
                 const SizedBox(height: 24),
                 NeonButton(
+                  key: const ValueKey('pause-resume'),
                   label: s.resume,
                   icon: Icons.play_arrow,
                   filled: true,
@@ -84,6 +99,7 @@ class PauseScreen extends StatelessWidget {
                 ),
                 const SizedBox(height: 12),
                 NeonButton(
+                  key: const ValueKey('pause-restart'),
                   label: s.restart,
                   icon: Icons.refresh,
                   color: const Color(0xFF22D3EE),
@@ -91,6 +107,7 @@ class PauseScreen extends StatelessWidget {
                 ),
                 const SizedBox(height: 12),
                 NeonButton(
+                  key: const ValueKey('pause-home'),
                   label: s.home,
                   icon: Icons.home,
                   color: const Color(0xFFFFD93B),
@@ -115,21 +132,17 @@ class CompleteScreen extends StatelessWidget {
     required this.totalBalloons,
     required this.crownBonus,
     required this.finishedAll,
-    required this.onNext,
-    required this.onReplay,
-    required this.onHome,
+    required this.sound,
   });
 
   final AppController app;
+  final SoundService sound;
   final int levelNumber;
   final int stars;
   final int balloonsPopped;
   final int totalBalloons;
   final int crownBonus;
   final bool finishedAll;
-  final VoidCallback? onNext;
-  final VoidCallback onReplay;
-  final VoidCallback onHome;
 
   @override
   Widget build(BuildContext context) {
@@ -148,7 +161,7 @@ class CompleteScreen extends StatelessWidget {
                   fit: BoxFit.scaleDown,
                   child: Text(
                     s.levelComplete,
-                  textAlign: TextAlign.center,
+                    textAlign: TextAlign.center,
                     style: const TextStyle(
                       color: Colors.white,
                       fontSize: 26,
@@ -191,14 +204,14 @@ class CompleteScreen extends StatelessWidget {
                   FittedBox(
                     fit: BoxFit.scaleDown,
                     child: Row(
-                    mainAxisAlignment: MainAxisAlignment.center,
-                    children: [
-                      const Icon(
-                        Icons.workspace_premium,
-                        color: Color(0xFFFFD93B),
-                        size: 20,
-                      ),
-                      const SizedBox(width: 6),
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      children: [
+                        const Icon(
+                          Icons.workspace_premium,
+                          color: Color(0xFFFFD93B),
+                          size: 20,
+                        ),
+                        const SizedBox(width: 6),
                         Text(
                           '${s.crownBonus}: +$crownBonus',
                           style: const TextStyle(
@@ -223,27 +236,40 @@ class CompleteScreen extends StatelessWidget {
                   ),
                 ],
                 const SizedBox(height: 24),
-                if (onNext != null) ...[
+                if (levelNumber < kLevels.length) ...[
                   NeonButton(
+                    key: const ValueKey('complete-next'),
                     label: s.next,
                     icon: Icons.arrow_forward,
                     filled: true,
-                    onPressed: onNext!,
+                    onPressed: () => _openLevel(
+                      context,
+                      app: app,
+                      sound: sound,
+                      levelNumber: levelNumber + 1,
+                    ),
                   ),
                   const SizedBox(height: 12),
                 ],
                 NeonButton(
+                  key: const ValueKey('complete-replay'),
                   label: s.replay,
                   icon: Icons.refresh,
                   color: const Color(0xFF22D3EE),
-                  onPressed: onReplay,
+                  onPressed: () => _openLevel(
+                    context,
+                    app: app,
+                    sound: sound,
+                    levelNumber: levelNumber,
+                  ),
                 ),
                 const SizedBox(height: 12),
                 NeonButton(
+                  key: const ValueKey('complete-home'),
                   label: s.home,
                   icon: Icons.home,
                   color: const Color(0xFFFFD93B),
-                  onPressed: onHome,
+                  onPressed: () => _goHome(context),
                 ),
               ],
             ),
@@ -261,16 +287,14 @@ class GameOverScreen extends StatelessWidget {
     required this.levelNumber,
     required this.balloonsPopped,
     required this.totalBalloons,
-    required this.onRetry,
-    required this.onHome,
+    required this.sound,
   });
 
   final AppController app;
+  final SoundService sound;
   final int levelNumber;
   final int balloonsPopped;
   final int totalBalloons;
-  final VoidCallback onRetry;
-  final VoidCallback onHome;
 
   @override
   Widget build(BuildContext context) {
@@ -289,7 +313,7 @@ class GameOverScreen extends StatelessWidget {
                   fit: BoxFit.scaleDown,
                   child: Text(
                     s.gameOver,
-                  textAlign: TextAlign.center,
+                    textAlign: TextAlign.center,
                     style: const TextStyle(
                       color: kHeartRed,
                       fontSize: 28,
@@ -331,17 +355,24 @@ class GameOverScreen extends StatelessWidget {
                 ),
                 const SizedBox(height: 24),
                 NeonButton(
+                  key: const ValueKey('gameover-retry'),
                   label: s.retry,
                   icon: Icons.refresh,
                   filled: true,
-                  onPressed: onRetry,
+                  onPressed: () => _openLevel(
+                    context,
+                    app: app,
+                    sound: sound,
+                    levelNumber: levelNumber,
+                  ),
                 ),
                 const SizedBox(height: 12),
                 NeonButton(
+                  key: const ValueKey('gameover-home'),
                   label: s.home,
                   icon: Icons.home,
                   color: const Color(0xFFFFD93B),
-                  onPressed: onHome,
+                  onPressed: () => _goHome(context),
                 ),
               ],
             ),

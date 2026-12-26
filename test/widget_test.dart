@@ -66,33 +66,39 @@ void main() {
     await _closeHive();
   });
 
-  testWidgets('splash leads to home with all buttons and version',
-      (tester) async {
+  testWidgets('splash leads to home with all buttons and version', (
+    tester,
+  ) async {
     await pumpApp(tester);
     expect(find.text('EXIT RUSH'), findsOneWidget);
     expect(find.textContaining('Play •'), findsOneWidget);
     expect(find.textContaining('Easy'), findsOneWidget);
     expect(find.text('Levels'), findsOneWidget);
     expect(find.text('How to Play'), findsOneWidget);
-    expect(find.text('Settings'), findsOneWidget);
-    expect(find.textContaining('v1.0.0+3'), findsOneWidget);
+    // Settings is only the top-right gear, no duplicate button.
+    expect(find.byIcon(Icons.settings), findsOneWidget);
+    expect(find.text('Settings'), findsNothing);
+    expect(find.textContaining('v1.0.0+4'), findsOneWidget);
     expect(tester.takeException(), isNull);
   });
 
-  testWidgets('home in Bangla on a narrow short screen has no overflow',
-      (tester) async {
+  testWidgets('home in Bangla on a narrow short screen has no overflow', (
+    tester,
+  ) async {
     await pumpApp(tester, values: {'bangla': true}, size: const Size(320, 560));
     expect(find.text('EXIT RUSH'), findsOneWidget);
     expect(find.textContaining('খেলো'), findsOneWidget);
     expect(find.textContaining('সহজ'), findsOneWidget);
     expect(find.text('লেভেল'), findsOneWidget);
     expect(find.text('কীভাবে খেলবে'), findsOneWidget);
-    expect(find.text('সেটিংস'), findsOneWidget);
+    expect(find.byIcon(Icons.settings), findsOneWidget);
+    expect(find.text('সেটিংস'), findsNothing);
     expect(tester.takeException(), isNull);
   });
 
-  testWidgets('levels screen filters difficulty, settings switch language',
-      (tester) async {
+  testWidgets('levels screen filters difficulty, settings switch language', (
+    tester,
+  ) async {
     await pumpApp(tester, size: const Size(320, 640));
 
     await tester.tap(find.text('Levels'));
@@ -115,12 +121,12 @@ void main() {
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 700));
 
-    await tester.tap(find.text('Settings'));
+    await tester.tap(find.byIcon(Icons.settings));
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 700));
     expect(find.text('Sound'), findsOneWidget);
     expect(find.text('Vibration'), findsOneWidget);
-    expect(find.textContaining('v1.0.0+3'), findsOneWidget);
+    expect(find.textContaining('v1.0.0+4'), findsOneWidget);
 
     await tester.tap(find.text('বাংলা'));
     await tester.pump();
@@ -144,10 +150,7 @@ void main() {
     await tester.pump(const Duration(milliseconds: 700));
     expect(find.textContaining('Tap any neon arrow'), findsOneWidget);
     expect(find.textContaining('lose a heart'), findsOneWidget);
-    await tester.scrollUntilVisible(
-      find.textContaining('36 levels'),
-      120,
-    );
+    await tester.scrollUntilVisible(find.textContaining('36 levels'), 120);
     await tester.pump();
     expect(find.textContaining('36 levels'), findsOneWidget);
     expect(tester.takeException(), isNull);
@@ -172,8 +175,9 @@ void main() {
     await tester.pump();
   }
 
-  testWidgets('gameplay: reference header, clear tap pops a balloon',
-      (tester) async {
+  testWidgets('gameplay: reference header, clear tap pops a balloon', (
+    tester,
+  ) async {
     await pumpApp(tester);
     await openLevel1(tester);
 
@@ -182,7 +186,7 @@ void main() {
     expect(find.text('0%'), findsOneWidget);
     expect(find.byIcon(Icons.local_fire_department), findsOneWidget);
     expect(find.text('Tap a free arrow!'), findsOneWidget);
-    expect(find.textContaining('POP BALLOONS • 0/12 (+3'), findsOneWidget);
+    expect(find.textContaining('POP BALLOONS • 0/18 (+3'), findsOneWidget);
     expect(find.byIcon(Icons.workspace_premium), findsOneWidget);
     expect(find.textContaining('Hint • 3'), findsOneWidget);
     expect(tester.takeException(), isNull);
@@ -192,8 +196,8 @@ void main() {
     final free = arrows.firstWhere((a) => isClear(kLevels.first, a, arrows));
     await tapBoardCell(tester, free.head);
     await tester.pump(const Duration(milliseconds: 700));
-    expect(find.textContaining('POP BALLOONS • 1/12'), findsOneWidget);
-    expect(find.text('8%'), findsOneWidget);
+    expect(find.textContaining('POP BALLOONS • 1/18'), findsOneWidget);
+    expect(find.text('5%'), findsOneWidget);
     expect(find.byIcon(Icons.favorite), findsNWidgets(3));
     expect(tester.takeException(), isNull);
 
@@ -201,20 +205,22 @@ void main() {
     await tester.pump();
   });
 
-  testWidgets('gameplay: blocked tap loses a heart, hint highlights',
-      (tester) async {
+  testWidgets('gameplay: blocked tap loses a heart, hint highlights', (
+    tester,
+  ) async {
     await pumpApp(tester);
     await openLevel1(tester);
 
     final arrows = generateLevel(kLevels.first);
-    final blocked =
-        arrows.firstWhere((a) => !isClear(kLevels.first, a, arrows));
+    final blocked = arrows.firstWhere(
+      (a) => !isClear(kLevels.first, a, arrows),
+    );
     await tapBoardCell(tester, blocked.head);
     await tester.pump(const Duration(milliseconds: 500));
     expect(find.byIcon(Icons.favorite), findsNWidgets(2));
     expect(find.byIcon(Icons.favorite_border), findsOneWidget);
     expect(find.textContaining('Blocked!'), findsOneWidget);
-    expect(find.textContaining('POP BALLOONS • 0/12'), findsOneWidget);
+    expect(find.textContaining('POP BALLOONS • 0/18'), findsOneWidget);
 
     await tester.tap(find.textContaining('Hint • 3'));
     await tester.pump();
@@ -225,8 +231,9 @@ void main() {
     await tester.pump();
   });
 
-  testWidgets('gameplay in Bangla on narrow screen has no overflow',
-      (tester) async {
+  testWidgets('gameplay in Bangla on narrow screen has no overflow', (
+    tester,
+  ) async {
     await pumpApp(tester, values: {'bangla': true}, size: const Size(320, 640));
     await tester.ensureVisible(find.textContaining('খেলো'));
     await tester.pump();
@@ -236,7 +243,7 @@ void main() {
     expect(find.text('লেভেল'), findsWidgets);
     expect(find.byIcon(Icons.favorite), findsNWidgets(3));
     expect(find.text('0%'), findsOneWidget);
-    expect(find.textContaining('বেলুন ফাটাও • 0/12 (+3'), findsOneWidget);
+    expect(find.textContaining('বেলুন ফাটাও • 0/18 (+3'), findsOneWidget);
     expect(find.textContaining('ইঙ্গিত • 3'), findsOneWidget);
     expect(tester.takeException(), isNull);
     await tester.pumpWidget(const SizedBox.shrink());
@@ -249,9 +256,7 @@ void main() {
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.reset);
 
-    await tester.pumpWidget(
-      MaterialApp(home: PauseScreen(app: _app)),
-    );
+    await tester.pumpWidget(MaterialApp(home: PauseScreen(app: _app)));
     await tester.pump();
     expect(find.text('Paused'), findsOneWidget);
     expect(find.text('Resume'), findsOneWidget);
@@ -263,21 +268,19 @@ void main() {
       MaterialApp(
         home: CompleteScreen(
           app: _app,
+          sound: _sound,
           levelNumber: 1,
           stars: 3,
-          balloonsPopped: 12,
-          totalBalloons: 12,
+          balloonsPopped: 18,
+          totalBalloons: 18,
           crownBonus: 3,
           finishedAll: false,
-          onNext: () {},
-          onReplay: () {},
-          onHome: () {},
         ),
       ),
     );
     await tester.pump();
     expect(find.text('Level Complete!'), findsOneWidget);
-    expect(find.text('Balloons: 12/12'), findsOneWidget);
+    expect(find.text('Balloons: 18/18'), findsOneWidget);
     expect(find.text('Crown bonus: +3'), findsOneWidget);
     expect(find.text('Next Level'), findsOneWidget);
     expect(tester.takeException(), isNull);
@@ -286,11 +289,10 @@ void main() {
       MaterialApp(
         home: GameOverScreen(
           app: _app,
+          sound: _sound,
           levelNumber: 1,
           balloonsPopped: 5,
-          totalBalloons: 12,
-          onRetry: () {},
-          onHome: () {},
+          totalBalloons: 18,
         ),
       ),
     );

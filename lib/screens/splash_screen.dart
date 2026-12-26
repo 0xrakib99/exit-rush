@@ -9,7 +9,7 @@ import '../widgets/balloon_cat.dart';
 import '../widgets/neon_button.dart';
 import 'home_screen.dart';
 
-/// Splash: cat, balloons, title, then straight to Home.
+/// Splash: cat, title, then straight to Home.
 class SplashScreen extends StatefulWidget {
   const SplashScreen({super.key, required this.app, required this.sound});
   final AppController app;
@@ -52,17 +52,7 @@ class _SplashScreenState extends State<SplashScreen> {
             return Column(
               mainAxisSize: MainAxisSize.min,
               children: [
-                const Row(
-                  mainAxisAlignment: MainAxisAlignment.center,
-                  crossAxisAlignment: CrossAxisAlignment.end,
-                  children: [
-                    BalloonWidget(color: Color(0xFFFF3B6B), size: 44),
-                    SizedBox(width: 6),
-                    CatWidget(size: 120),
-                    SizedBox(width: 6),
-                    BalloonWidget(color: Color(0xFFFFD93B), size: 44),
-                  ],
-                ),
+                const CatWidget(size: 120),
                 const SizedBox(height: 20),
                 const FittedBox(
                   fit: BoxFit.scaleDown,
@@ -96,7 +86,7 @@ class _SplashScreenState extends State<SplashScreen> {
                 ),
                 const SizedBox(height: 16),
                 Text(
-                  '${s.version} v1.0.0+3',
+                  '${s.version} v1.0.0+4',
                   style: const TextStyle(
                     color: Color(0xFF7FA396),
                     fontSize: 13,

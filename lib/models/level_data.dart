@@ -66,18 +66,21 @@ class LevelSpec {
   final int seed;
 }
 
-/// 36 levels: 12 Easy, 12 Medium, 12 Hard. Level 1 has 12 arrows,
-/// so its goal reads POP BALLOONS 0/12 like the reference design.
+/// 36 levels: 12 Easy, 12 Medium, 12 Hard. Bigger board and more
+/// arrows per level (v4): Easy 9x12 with 18-19 arrows, Medium
+/// 10x13 with 24-25, Hard 11x14 with 30-31. Arrows are shorter
+/// (2-4 / 2-5 cells) so the denser board stays solvable by
+/// construction and every cell stays a usable tap target.
 final List<LevelSpec> kLevels = [
   for (var i = 0; i < 36; i++)
     LevelSpec(
       number: i + 1,
       difficulty: Difficulty.values[i ~/ 12],
-      cols: const [8, 9, 10][i ~/ 12],
-      rows: const [10, 11, 12][i ~/ 12],
-      arrowCount: const [12, 16, 20][i ~/ 12] + (i % 12) ~/ 6,
-      minLength: 3,
-      maxLength: const [5, 6, 6][i ~/ 12],
+      cols: const [9, 10, 11][i ~/ 12],
+      rows: const [12, 13, 14][i ~/ 12],
+      arrowCount: const [18, 24, 30][i ~/ 12] + (i % 12) ~/ 6,
+      minLength: 2,
+      maxLength: const [4, 5, 5][i ~/ 12],
       seed: 5000 + i * 131,
     ),
 ];

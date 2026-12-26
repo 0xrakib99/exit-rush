@@ -6,15 +6,15 @@ import '../controllers/game_controller.dart';
 import '../controllers/game_session.dart';
 import '../models/level_data.dart';
 import '../services/sound_service.dart';
-import '../widgets/balloon_cat.dart';
 import '../widgets/maze_board.dart';
 import '../widgets/neon_button.dart';
 import 'end_screens.dart';
 
-/// Gameplay screen matching the reference design: dark teal textured
-/// background, pill header (back / LEVEL / hearts / progress % /
-/// restart), streak pill, POP BALLOONS goal title, floating balloons
-/// at the edges and the neon arrow board with the cat in the centre.
+/// Gameplay screen: dark teal textured background, pill header
+/// (back / LEVEL / hearts / progress % / restart), streak pill,
+/// POP BALLOONS goal title and the big neon arrow board using
+/// nearly the full screen width (v4; no floating balloons, no
+/// board mascot).
 class GameScreen extends StatefulWidget {
   const GameScreen({
     super.key,
@@ -31,8 +31,7 @@ class GameScreen extends StatefulWidget {
   State<GameScreen> createState() => _GameScreenState();
 }
 
-class _GameScreenState extends State<GameScreen>
-    with TickerProviderStateMixin {
+class _GameScreenState extends State<GameScreen> with TickerProviderStateMixin {
   late final GameController _game;
   late final AnimationController _exitAnim;
   late final AnimationController _shakeAnim;
@@ -46,18 +45,20 @@ class _GameScreenState extends State<GameScreen>
   void initState() {
     super.initState();
     _game = GameController(spec: _spec, app: widget.app, sound: widget.sound);
-    _exitAnim = AnimationController(
-      vsync: this,
-      duration: const Duration(milliseconds: 550),
-    )..addStatusListener((status) {
-        if (status == AnimationStatus.completed) _onExitDone();
-      });
-    _shakeAnim = AnimationController(
-      vsync: this,
-      duration: const Duration(milliseconds: 420),
-    )..addStatusListener((status) {
-        if (status == AnimationStatus.completed) _onShakeDone();
-      });
+    _exitAnim =
+        AnimationController(
+          vsync: this,
+          duration: const Duration(milliseconds: 550),
+        )..addStatusListener((status) {
+          if (status == AnimationStatus.completed) _onExitDone();
+        });
+    _shakeAnim =
+        AnimationController(
+          vsync: this,
+          duration: const Duration(milliseconds: 420),
+        )..addStatusListener((status) {
+          if (status == AnimationStatus.completed) _onShakeDone();
+        });
   }
 
   @override
@@ -90,39 +91,19 @@ class _GameScreenState extends State<GameScreen>
       earnedStars: _session.stars,
     );
     if (!mounted) return;
-    final hasNext = widget.levelNumber < kLevels.length;
+    // CompleteScreen navigates with its own live context (v4 fix:
+    // callbacks capturing this context die with this screen).
     Navigator.of(context).pushReplacement(
       MaterialPageRoute<void>(
         builder: (_) => CompleteScreen(
           app: widget.app,
+          sound: widget.sound,
           levelNumber: widget.levelNumber,
           stars: _session.stars,
           balloonsPopped: _session.balloonsPopped,
           totalBalloons: _session.totalBalloons,
           crownBonus: _session.crownBonus,
           finishedAll: finishedAll,
-          onNext: hasNext
-              ? () => Navigator.of(context).pushReplacement(
-                    MaterialPageRoute<void>(
-                      builder: (_) => GameScreen(
-                        app: widget.app,
-                        sound: widget.sound,
-                        levelNumber: widget.levelNumber + 1,
-                      ),
-                    ),
-                  )
-              : null,
-          onReplay: () => Navigator.of(context).pushReplacement(
-            MaterialPageRoute<void>(
-              builder: (_) => GameScreen(
-                app: widget.app,
-                sound: widget.sound,
-                levelNumber: widget.levelNumber,
-              ),
-            ),
-          ),
-          onHome: () =>
-              Navigator.of(context).popUntil((route) => route.isFirst),
         ),
       ),
     );
@@ -137,20 +118,10 @@ class _GameScreenState extends State<GameScreen>
       MaterialPageRoute<void>(
         builder: (_) => GameOverScreen(
           app: widget.app,
+          sound: widget.sound,
           levelNumber: widget.levelNumber,
           balloonsPopped: _session.balloonsPopped,
           totalBalloons: _session.totalBalloons,
-          onRetry: () => Navigator.of(context).pushReplacement(
-            MaterialPageRoute<void>(
-              builder: (_) => GameScreen(
-                app: widget.app,
-                sound: widget.sound,
-                levelNumber: widget.levelNumber,
-              ),
-            ),
-          ),
-          onHome: () =>
-              Navigator.of(context).popUntil((route) => route.isFirst),
         ),
       ),
     );
@@ -166,9 +137,7 @@ class _GameScreenState extends State<GameScreen>
   Future<void> _pause() async {
     if (_game.isAnimating) return;
     final action = await Navigator.of(context).push<String>(
-      MaterialPageRoute<String>(
-        builder: (_) => PauseScreen(app: widget.app),
-      ),
+      MaterialPageRoute<String>(builder: (_) => PauseScreen(app: widget.app)),
     );
     if (!mounted) return;
     if (action == 'restart') {
@@ -187,8 +156,14 @@ class _GameScreenState extends State<GameScreen>
 
   // --- Reference-design header pieces ---
 
-  Widget _circleButton(IconData icon, VoidCallback onPressed, String tooltip) {
+  Widget _circleButton(
+    IconData icon,
+    VoidCallback onPressed,
+    String tooltip, {
+    Key? key,
+  }) {
     return Tooltip(
+      key: key,
       message: tooltip,
       child: Material(
         color: kPillFill,
@@ -227,6 +202,7 @@ class _GameScreenState extends State<GameScreen>
           Icons.chevron_left,
           () => Navigator.of(context).pop(),
           s.home,
+          key: const ValueKey('game-back'),
         ),
         const SizedBox(width: 8),
         Expanded(
@@ -323,7 +299,12 @@ class _GameScreenState extends State<GameScreen>
           ),
         ),
         const SizedBox(width: 8),
-        _circleButton(Icons.refresh, _restart, s.restart),
+        _circleButton(
+          Icons.refresh,
+          _restart,
+          s.restart,
+          key: const ValueKey('game-restart'),
+        ),
       ],
     );
   }
@@ -405,6 +386,7 @@ class _GameScreenState extends State<GameScreen>
       mainAxisAlignment: MainAxisAlignment.center,
       children: [
         Material(
+          key: const ValueKey('game-hint'),
           color: kPillFill,
           shape: RoundedRectangleBorder(
             borderRadius: BorderRadius.circular(18),
@@ -439,6 +421,7 @@ class _GameScreenState extends State<GameScreen>
         ),
         const SizedBox(width: 12),
         Material(
+          key: const ValueKey('game-pause'),
           color: kPillFill,
           shape: const CircleBorder(side: BorderSide(color: kMint)),
           child: InkWell(
@@ -462,89 +445,56 @@ class _GameScreenState extends State<GameScreen>
   Widget build(BuildContext context) {
     return Scaffold(
       body: NeonBackground(
-        child: Stack(
-          children: [
-            // Floating balloons at the edges, like the reference.
-            const Positioned(
-              left: -6,
-              top: 150,
-              child: BalloonWidget(color: Color(0xFFFF3B6B), size: 38),
+        child: SingleChildScrollView(
+          padding: const EdgeInsets.fromLTRB(8, 8, 8, 16),
+          child: Center(
+            child: ConstrainedBox(
+              constraints: const BoxConstraints(maxWidth: 640),
+              child: Obx(() {
+                // Read observables synchronously so Obx tracks them.
+                _game.revision.value;
+                widget.app.bangla.value;
+                return Column(
+                  children: [
+                    _header(),
+                    const SizedBox(height: 12),
+                    _streakPill(),
+                    const SizedBox(height: 20),
+                    _goalTitle(),
+                    const SizedBox(height: 10),
+                    _actionRow(),
+                    SizedBox(
+                      height: 32,
+                      child: Center(
+                        child: _message == null
+                            ? const SizedBox.shrink()
+                            : Text(
+                                _message!,
+                                textAlign: TextAlign.center,
+                                style: const TextStyle(
+                                  color: Color(0xFFFFD54F),
+                                  fontSize: 14,
+                                  fontWeight: FontWeight.w600,
+                                ),
+                              ),
+                      ),
+                    ),
+                    AnimatedBuilder(
+                      animation: Listenable.merge([_exitAnim, _shakeAnim]),
+                      builder: (context, _) => ArrowBoard(
+                        session: _session,
+                        onTapCell: _onTapCell,
+                        exitingArrow: _game.exitingArrow.value,
+                        exitProgress: _exitAnim.value,
+                        shakingId: _game.shakingId.value,
+                        shakeProgress: _shakeAnim.value,
+                      ),
+                    ),
+                  ],
+                );
+              }),
             ),
-            const Positioned(
-              left: -4,
-              top: 300,
-              child: BalloonWidget(color: Color(0xFF2EE66B), size: 38),
-            ),
-            const Positioned(
-              right: -6,
-              top: 270,
-              child: BalloonWidget(color: Color(0xFFB388FF), size: 38),
-            ),
-            const Positioned(
-              left: 6,
-              bottom: 90,
-              child: BalloonWidget(color: Color(0xFFFF7AC6), size: 36),
-            ),
-            const Positioned(
-              right: 26,
-              bottom: 26,
-              child: BalloonWidget(color: Color(0xFFFFD93B), size: 36),
-            ),
-            SingleChildScrollView(
-              padding: const EdgeInsets.fromLTRB(14, 10, 14, 20),
-              child: Center(
-                child: ConstrainedBox(
-                  constraints: const BoxConstraints(maxWidth: 520),
-                  child: Obx(() {
-                    // Read observables synchronously so Obx tracks them.
-                    _game.revision.value;
-                    widget.app.bangla.value;
-                    return Column(
-                      children: [
-                        _header(),
-                        const SizedBox(height: 12),
-                        _streakPill(),
-                        const SizedBox(height: 20),
-                        _goalTitle(),
-                        const SizedBox(height: 10),
-                        _actionRow(),
-                        SizedBox(
-                          height: 32,
-                          child: Center(
-                            child: _message == null
-                                ? const SizedBox.shrink()
-                                : Text(
-                                    _message!,
-                                    textAlign: TextAlign.center,
-                                    style: const TextStyle(
-                                      color: Color(0xFFFFD54F),
-                                      fontSize: 14,
-                                      fontWeight: FontWeight.w600,
-                                    ),
-                                  ),
-                          ),
-                        ),
-                        Padding(
-                          padding: const EdgeInsets.symmetric(horizontal: 14),
-                          child: AnimatedBuilder(
-                            animation: Listenable.merge([_exitAnim, _shakeAnim]),
-                            builder: (context, _) => ArrowBoard(
-                              session: _session,
-                              onTapCell: _onTapCell,
-                              exitingArrow: _game.exitingArrow.value,
-                              exitProgress: _exitAnim.value,
-                              shakingId: _game.shakingId.value,
-                              shakeProgress: _shakeAnim.value,
-                            ),
-                          ),
-                        ),
-                      ],
-                    );
-                  }),
-                ),
-              ),
-            ),
-          ],
+          ),
         ),
       ),
     );

@@ -7,9 +7,11 @@ import '../models/level_data.dart';
 import 'balloon_cat.dart';
 import 'neon_button.dart';
 
-/// The Neon Arrow Maze board: dense glowing arrow paths tangled like
-/// the reference design, a balloon on every arrow tail, and the cat
-/// mascot in the centre behind the paths. Tap an arrow to fly it out.
+/// The Neon Arrow Maze board: dense glowing arrow paths, a small
+/// balloon on every arrow tail (the POP BALLOONS objective).
+/// No mascot on the board (v4). Tap an arrow to
+/// fly it out. Arrow strokes are slim (v4) but the tap target is
+/// still the whole cell, so taps stay easy.
 class ArrowBoard extends StatefulWidget {
   const ArrowBoard({
     super.key,
@@ -129,14 +131,6 @@ class _BoardPainter extends CustomPainter {
     Offset centre(GridPos p) =>
         origin + Offset((p.x + 0.5) * cell, (p.y + 0.5) * cell);
 
-    // Cat mascot in the centre, behind the arrow paths.
-    canvas.saveLayer(
-      Offset.zero & size,
-      Paint()..color = const Color.fromRGBO(0, 0, 0, 0.88),
-    );
-    paintCat(canvas, Offset(size.width / 2, size.height / 2), cell * 1.05);
-    canvas.restore();
-
     // Hint glow under the hinted arrow.
     final hintId = session.hintArrowId;
     if (hintId != null) {
@@ -148,7 +142,7 @@ class _BoardPainter extends CustomPainter {
           Paint()
             ..color = Colors.white.withValues(alpha: 0.35 + pulse * 0.4)
             ..style = PaintingStyle.stroke
-            ..strokeWidth = cell * (0.55 + pulse * 0.18)
+            ..strokeWidth = cell * (0.40 + pulse * 0.14)
             ..strokeCap = StrokeCap.round
             ..strokeJoin = StrokeJoin.round
             ..maskFilter = MaskFilter.blur(BlurStyle.normal, cell * 0.12),
@@ -159,7 +153,8 @@ class _BoardPainter extends CustomPainter {
     for (final arrow in session.remaining) {
       var points = [for (final c in arrow.cells) centre(c)];
       if (arrow.id == shakingId) {
-        final dx = math.sin(shakeProgress * math.pi * 6) *
+        final dx =
+            math.sin(shakeProgress * math.pi * 6) *
             cell *
             0.09 *
             (1 - shakeProgress);
@@ -167,13 +162,12 @@ class _BoardPainter extends CustomPainter {
       }
       _paintArrow(canvas, arrow, points, cell);
       // Balloon on the tail, gently bobbing.
-      final bob = math.sin((pulse + arrow.id * 0.17) * math.pi * 2) *
-          cell *
-          0.04;
+      final bob =
+          math.sin((pulse + arrow.id * 0.17) * math.pi * 2) * cell * 0.04;
       paintBalloon(
         canvas,
         points.first + Offset(0, bob - cell * 0.1),
-        cell * 0.27,
+        cell * 0.20,
         kNeonPalette[arrow.colorIndex % kNeonPalette.length],
       );
     }
@@ -181,17 +175,17 @@ class _BoardPainter extends CustomPainter {
     // Exiting arrow unravels along its own path, then straight out.
     final exiting = exitingArrow;
     if (exiting != null) {
-      final route = <Offset>[
-        for (final c in exiting.cells) centre(c),
-      ];
+      final route = <Offset>[for (final c in exiting.cells) centre(c)];
       final head = exiting.head;
       final steps = math.max(spec.cols, spec.rows) + exiting.cells.length;
       for (var i = 1; i <= steps; i++) {
         route.add(
-          centre(GridPos(
-            head.x + exiting.direction.x * i,
-            head.y + exiting.direction.y * i,
-          )),
+          centre(
+            GridPos(
+              head.x + exiting.direction.x * i,
+              head.y + exiting.direction.y * i,
+            ),
+          ),
         );
       }
       final pathLength = (exiting.cells.length - 1) * cell;
@@ -211,11 +205,13 @@ class _BoardPainter extends CustomPainter {
           ..strokeCap = StrokeCap.round;
         for (var i = 0; i < 8; i++) {
           final angle = i * math.pi / 4;
-          final from = tail +
+          final from =
+              tail +
               Offset(math.cos(angle), math.sin(angle)) *
                   cell *
                   (0.12 + exitProgress * 0.5);
-          final to = tail +
+          final to =
+              tail +
               Offset(math.cos(angle), math.sin(angle)) *
                   cell *
                   (0.3 + exitProgress * 0.7);
@@ -239,10 +235,10 @@ class _BoardPainter extends CustomPainter {
       Paint()
         ..color = color.withValues(alpha: 0.45)
         ..style = PaintingStyle.stroke
-        ..strokeWidth = cell * 0.52
+        ..strokeWidth = cell * 0.36
         ..strokeCap = StrokeCap.round
         ..strokeJoin = StrokeJoin.round
-        ..maskFilter = MaskFilter.blur(BlurStyle.normal, cell * 0.15),
+        ..maskFilter = MaskFilter.blur(BlurStyle.normal, cell * 0.11),
     );
     _strokePath(
       canvas,
@@ -250,7 +246,7 @@ class _BoardPainter extends CustomPainter {
       Paint()
         ..color = color
         ..style = PaintingStyle.stroke
-        ..strokeWidth = cell * 0.33
+        ..strokeWidth = cell * 0.22
         ..strokeCap = StrokeCap.round
         ..strokeJoin = StrokeJoin.round,
     );
@@ -260,20 +256,23 @@ class _BoardPainter extends CustomPainter {
       Paint()
         ..color = Colors.white.withValues(alpha: 0.35)
         ..style = PaintingStyle.stroke
-        ..strokeWidth = cell * 0.13
+        ..strokeWidth = cell * 0.08
         ..strokeCap = StrokeCap.round
         ..strokeJoin = StrokeJoin.round,
     );
     // Arrowhead at the head end, pointing the exit direction.
     final headPoint = points.last;
-    final dir = Offset(arrow.direction.x.toDouble(), arrow.direction.y.toDouble());
+    final dir = Offset(
+      arrow.direction.x.toDouble(),
+      arrow.direction.y.toDouble(),
+    );
     final side = Offset(-dir.dy, dir.dx);
-    final tip = headPoint + dir * cell * 0.44;
+    final tip = headPoint + dir * cell * 0.34;
     final base = headPoint - dir * cell * 0.02;
     final headPath = Path()
       ..moveTo(tip.dx, tip.dy)
-      ..lineTo(base.dx + side.dx * cell * 0.26, base.dy + side.dy * cell * 0.26)
-      ..lineTo(base.dx - side.dx * cell * 0.26, base.dy - side.dy * cell * 0.26)
+      ..lineTo(base.dx + side.dx * cell * 0.18, base.dy + side.dy * cell * 0.18)
+      ..lineTo(base.dx - side.dx * cell * 0.18, base.dy - side.dy * cell * 0.18)
       ..close();
     canvas.drawPath(headPath, Paint()..color = color);
     canvas.drawPath(

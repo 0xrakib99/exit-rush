@@ -2,8 +2,9 @@ import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
 
-/// Hand-drawn balloon and cat (no external assets), shared by the
-/// board painter, the floating edge balloons and the home mascot.
+/// Hand-drawn balloon and cat (no external assets). The balloon is
+/// the small objective marker on each arrow tail; the cat is the
+/// home/splash/end-screen mascot (not on the board, v4).
 
 void paintBalloon(Canvas canvas, Offset center, double radius, Color color) {
   final bodyRect = Rect.fromCenter(
@@ -47,10 +48,7 @@ void paintBalloon(Canvas canvas, Offset center, double radius, Color color) {
     ..lineTo(center.dx + radius * 0.18, knotY + radius * 0.28)
     ..lineTo(center.dx, knotY - radius * 0.05)
     ..close();
-  canvas.drawPath(
-    knot,
-    Paint()..color = Color.lerp(color, Colors.black, 0.2)!,
-  );
+  canvas.drawPath(knot, Paint()..color = Color.lerp(color, Colors.black, 0.2)!);
   // Wavy string.
   final string = Path()..moveTo(center.dx, knotY + radius * 0.28);
   string.quadraticBezierTo(
@@ -66,39 +64,6 @@ void paintBalloon(Canvas canvas, Offset center, double radius, Color color) {
       ..style = PaintingStyle.stroke
       ..strokeWidth = math.max(1.0, radius * 0.07),
   );
-}
-
-class BalloonWidget extends StatelessWidget {
-  const BalloonWidget({super.key, required this.color, this.size = 44});
-  final Color color;
-  final double size;
-
-  @override
-  Widget build(BuildContext context) {
-    return CustomPaint(
-      size: Size(size, size * 1.55),
-      painter: _BalloonPainter(color),
-    );
-  }
-}
-
-class _BalloonPainter extends CustomPainter {
-  _BalloonPainter(this.color);
-  final Color color;
-
-  @override
-  void paint(Canvas canvas, Size size) {
-    paintBalloon(
-      canvas,
-      Offset(size.width / 2, size.height * 0.36),
-      size.width * 0.42,
-      color,
-    );
-  }
-
-  @override
-  bool shouldRepaint(covariant _BalloonPainter oldDelegate) =>
-      oldDelegate.color != color;
 }
 
 /// Cute cat face like the character in the centre of the reference
@@ -137,7 +102,9 @@ void paintCat(Canvas canvas, Offset center, double radius) {
   canvas.drawCircle(center, radius, Paint()..color = cream);
   // Orange patch over one ear side of the head.
   canvas.save();
-  canvas.clipPath(Path()..addOval(Rect.fromCircle(center: center, radius: radius)));
+  canvas.clipPath(
+    Path()..addOval(Rect.fromCircle(center: center, radius: radius)),
+  );
   canvas.drawCircle(
     center + Offset(radius * 0.55, -radius * 0.75),
     radius * 0.55,
@@ -157,11 +124,7 @@ void paintCat(Canvas canvas, Offset center, double radius) {
   for (final side in const [-1.0, 1.0]) {
     final eye = center + Offset(side * radius * 0.38, -radius * 0.08);
     canvas.drawOval(
-      Rect.fromCenter(
-        center: eye,
-        width: radius * 0.34,
-        height: radius * 0.46,
-      ),
+      Rect.fromCenter(center: eye, width: radius * 0.34, height: radius * 0.46),
       Paint()..color = const Color(0xFF263238),
     );
     canvas.drawCircle(
@@ -245,7 +208,11 @@ class CatWidget extends StatelessWidget {
 class _CatPainter extends CustomPainter {
   @override
   void paint(Canvas canvas, Size size) {
-    paintCat(canvas, Offset(size.width / 2, size.height / 2), size.width * 0.36);
+    paintCat(
+      canvas,
+      Offset(size.width / 2, size.height / 2),
+      size.width * 0.36,
+    );
   }
 
   @override

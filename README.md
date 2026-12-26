@@ -3,9 +3,11 @@
 Tap the neon arrows out, pop every balloon, and keep your 3 hearts.
 A Flutter puzzle game following the reference design: dark teal
 textured background, pill header (LEVEL / hearts / progress %),
-streak pill, "POP BALLOONS x/y (+3 crown)" goal, floating balloons
-at the edges, dense neon arrow paths and a hand-drawn cat mascot in
-the centre of the board.
+streak pill, "POP BALLOONS x/y (+3 crown)" goal and dense slim
+neon arrow paths on a big board that uses nearly the full screen
+width (v4: no floating balloons, no mascot on the board; the cat
+stays on Home/Splash/end screens, Settings is the top-right gear
+on Home).
 
 ## How to play
 
@@ -18,7 +20,8 @@ the centre of the board.
 4. Clear arrows without a mistake to build a streak ("Amazing!
    10 in a row!"); 5 in a row earns the +3 crown bonus.
 5. Stuck? Tap Hint and a free arrow glows. 3 hints per level.
-6. 36 levels — 12 Easy, 12 Medium, 12 Hard. Finishing a level
+6. 36 levels: Easy 9x12 with 18-19 arrows, Medium 10x13 with
+   24-25, Hard 11x14 with 30-31. 12 Easy, 12 Medium, 12 Hard. — 12 Easy, 12 Medium, 12 Hard. Finishing a level
    unlocks the next one. Stars: 3 with no heart lost, 2 with one
    lost, 1 otherwise.
 
@@ -29,7 +32,7 @@ the centre of the board.
   proves all 36 levels clearable by replaying the winning order
 - CustomPainter board: glowing neon arrow paths with arrowheads,
   tail balloons that pop with a burst, exit-unravel and shake
-  animations, hint glow, cat mascot — no image assets
+  animations, hint glow — no image assets
 - Splash, Home, Levels (difficulty filter), Gameplay, Pause,
   Level Complete, Game Over and Settings screens
 - GetX state management; Hive persistence for settings (sound /
@@ -47,7 +50,7 @@ the centre of the board.
   `lib/controllers`, `lib/services`, `lib/screens`, `lib/widgets`.
   Game rules live in a pure-Dart `GameSession` and level generation
   in `level_data.dart`, so everything is unit-tested.
-- Application ID: `com.rakib.exit_rush`, version `1.0.0+2`.
+- Application ID: `com.rakib.exit_rush`, version `1.0.0+4`.
 
 ## Run
 

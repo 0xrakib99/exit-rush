@@ -1,7 +1,7 @@
 ﻿name: exit_rush
 description: "EXIT RUSH â€” Neon Arrow Maze. Tap the neon arrows out, pop every balloon, keep your 3 hearts and clear all 36 levels with the cat."
 publish_to: 'none'
-version: 1.0.0+3
+version: 1.0.0+4
 
 environment:
   sdk: ^3.12.2
