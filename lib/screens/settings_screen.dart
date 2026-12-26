@@ -132,7 +132,7 @@ class SettingsScreen extends StatelessWidget {
                     const SizedBox(height: 24),
                     Center(
                       child: Text(
-                        '${s.version} v1.0.0+2',
+                        '${s.version} v1.0.0+3',
                         style: const TextStyle(
                           color: Color(0xFF7FA396),
                           fontSize: 13,

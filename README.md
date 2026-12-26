@@ -67,3 +67,4 @@ A fresh clone shows the default Flutter icon, and the sounds must be
 regenerated once with `python3 tool/generate_sounds.py` before
 building; the shipped APK contains both. Deleted files may remain
 on GitHub as comment stubs from the snapshot push.
+Fresh clone note: icon PNGs and sound WAVs are binaries and may be missing. Run python tool/generate_icons.py and python tool/generate_sounds.py once, then build. Canonical folder: exit_rush.

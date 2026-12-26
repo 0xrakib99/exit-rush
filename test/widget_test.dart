@@ -75,7 +75,7 @@ void main() {
     expect(find.text('Levels'), findsOneWidget);
     expect(find.text('How to Play'), findsOneWidget);
     expect(find.text('Settings'), findsOneWidget);
-    expect(find.textContaining('v1.0.0+2'), findsOneWidget);
+    expect(find.textContaining('v1.0.0+3'), findsOneWidget);
     expect(tester.takeException(), isNull);
   });
 
@@ -120,7 +120,7 @@ void main() {
     await tester.pump(const Duration(milliseconds: 700));
     expect(find.text('Sound'), findsOneWidget);
     expect(find.text('Vibration'), findsOneWidget);
-    expect(find.textContaining('v1.0.0+2'), findsOneWidget);
+    expect(find.textContaining('v1.0.0+3'), findsOneWidget);
 
     await tester.tap(find.text('বাংলা'));
     await tester.pump();
