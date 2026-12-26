@@ -80,7 +80,7 @@ class AppStrings {
           'সব তীর বের করলেই লেভেল শেষ।',
           'ভুল না করে টানা তীর বের করলে streak বাড়বে; টানা ৫টা হলেই +৩ মুকুট বোনাস!',
           'আটকে গেলে ইঙ্গিত (Hint) বোতাম চাপো — একটা মুক্ত তীর দেখিয়ে দেবে। প্রতি লেভেলে ৩টা ইঙ্গিত।',
-          'সহজ, মাঝারি আর কঠিন — মোট ৩৬টা লেভেল। লেভেল শেষ করলে পরেরটা খুলবে।',
+          'সহজ, মাঝারি আর কঠিন — প্রতিটায় ১০০টা করে মোট ৩০০টা লেভেল। লেভেল শেষ করলে পরেরটা খুলবে।',
         ]
       : const [
           'Tap an arrow. It moves out in the direction its arrowhead points.',
@@ -88,6 +88,6 @@ class AppStrings {
           'Clear every arrow to finish the level.',
           'Clear arrows without a mistake to build a streak; 5 in a row earns the +3 crown bonus!',
           'Stuck? Tap Hint and a free arrow will be marked. You get 3 hints per level.',
-          '36 levels across Easy, Medium and Hard. Finishing a level unlocks the next one.',
+          '300 levels: 100 Easy, 100 Medium and 100 Hard. Finishing a level unlocks the next one.',
         ];
 }

@@ -22,18 +22,23 @@ ArrowPath arrow(int id, List<GridPos> cells, GridPos dir) =>
 
 void main() {
   group('level generation and solver', () {
-    test('36 levels: 12 Easy, 12 Medium, 12 Hard', () {
-      expect(kLevels.length, 36);
-      for (var i = 0; i < 36; i++) {
+    test('300 levels: 100 Easy, 100 Medium, 100 Hard', () {
+      expect(kLevels.length, 300);
+      for (var i = 0; i < 300; i++) {
         expect(kLevels[i].number, i + 1);
-        expect(kLevels[i].difficulty, Difficulty.values[i ~/ 12]);
+        expect(kLevels[i].difficulty, Difficulty.values[i ~/ 100]);
       }
-      // v4: bigger board, more arrows. Level 1 has 18 arrows.
-      expect(kLevels.first.arrowCount, 18);
-      expect(kLevels.first.cols, 9);
-      expect(kLevels.first.rows, 12);
-      expect(kLevels[12].arrowCount, greaterThan(kLevels.first.arrowCount));
-      expect(kLevels[24].arrowCount, greaterThan(kLevels[12].arrowCount));
+      // v6: more arrows per level than v5 (18/24/30), bigger board.
+      expect(kLevels.first.arrowCount, 25);
+      expect(kLevels.first.cols, 10);
+      expect(kLevels.first.rows, 13);
+      expect(kLevels[99].arrowCount, 29);
+      expect(kLevels[100].arrowCount, 33);
+      expect(kLevels[199].arrowCount, 37);
+      expect(kLevels[200].arrowCount, 41);
+      expect(kLevels[299].arrowCount, 45);
+      expect(kLevels[299].cols, 12);
+      expect(kLevels[299].rows, 15);
     });
 
     for (final level in kLevels) {

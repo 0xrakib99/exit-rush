@@ -7,7 +7,8 @@ import '../models/level_data.dart';
 import 'app_ui.dart';
 
 /// The arrow board. Tap an arrow to move it out. Arrow strokes
-/// are slim, but the tap target is still the whole cell.
+/// are thin (stroke 0.13 of a cell), but the tap target is
+/// still the whole cell.
 class ArrowBoard extends StatefulWidget {
   const ArrowBoard({
     super.key,
@@ -138,7 +139,7 @@ class _BoardPainter extends CustomPainter {
           Paint()
             ..color = Colors.white.withValues(alpha: 0.55)
             ..style = PaintingStyle.stroke
-            ..strokeWidth = cell * 0.34
+            ..strokeWidth = cell * 0.20
             ..strokeCap = StrokeCap.round
             ..strokeJoin = StrokeJoin.round,
         );
@@ -197,7 +198,7 @@ class _BoardPainter extends CustomPainter {
       Paint()
         ..color = color
         ..style = PaintingStyle.stroke
-        ..strokeWidth = cell * 0.22
+        ..strokeWidth = cell * 0.13
         ..strokeCap = StrokeCap.round
         ..strokeJoin = StrokeJoin.round,
     );
@@ -208,12 +209,12 @@ class _BoardPainter extends CustomPainter {
       arrow.direction.y.toDouble(),
     );
     final side = Offset(-dir.dy, dir.dx);
-    final tip = headPoint + dir * cell * 0.34;
+    final tip = headPoint + dir * cell * 0.30;
     final base = headPoint - dir * cell * 0.02;
     final headPath = Path()
       ..moveTo(tip.dx, tip.dy)
-      ..lineTo(base.dx + side.dx * cell * 0.18, base.dy + side.dy * cell * 0.18)
-      ..lineTo(base.dx - side.dx * cell * 0.18, base.dy - side.dy * cell * 0.18)
+      ..lineTo(base.dx + side.dx * cell * 0.11, base.dy + side.dy * cell * 0.11)
+      ..lineTo(base.dx - side.dx * cell * 0.11, base.dy - side.dy * cell * 0.11)
       ..close();
     canvas.drawPath(headPath, Paint()..color = color);
   }

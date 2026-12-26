@@ -65,21 +65,24 @@ class LevelSpec {
   final int seed;
 }
 
-/// 36 levels: 12 Easy, 12 Medium, 12 Hard. Bigger board and more
-/// arrows per level (v4): Easy 9x12 with 18-19 arrows, Medium
-/// 10x13 with 24-25, Hard 11x14 with 30-31. Arrows are shorter
-/// (2-4 / 2-5 cells) so the denser board stays solvable by
-/// construction and every cell stays a usable tap target.
+/// 300 levels: 100 Easy (1-100), 100 Medium (101-200) and
+/// 100 Hard (201-300). More arrows per level than v5, on a board
+/// one column/row bigger so cells stay usable tap targets:
+/// Easy 10x13 with 25-29 arrows, Medium 11x14 with 33-37,
+/// Hard 12x15 with 41-45. Arrow count rises a little inside
+/// each band. Arrows are 2-4 cells and drawn thin (see
+/// maze_board.dart), so the denser board stays readable and
+/// solvable by construction.
 final List<LevelSpec> kLevels = [
-  for (var i = 0; i < 36; i++)
+  for (var i = 0; i < 300; i++)
     LevelSpec(
       number: i + 1,
-      difficulty: Difficulty.values[i ~/ 12],
-      cols: const [9, 10, 11][i ~/ 12],
-      rows: const [12, 13, 14][i ~/ 12],
-      arrowCount: const [18, 24, 30][i ~/ 12] + (i % 12) ~/ 6,
+      difficulty: Difficulty.values[i ~/ 100],
+      cols: const [10, 11, 12][i ~/ 100],
+      rows: const [13, 14, 15][i ~/ 100],
+      arrowCount: const [25, 33, 41][i ~/ 100] + (i % 100) ~/ 20,
       minLength: 2,
-      maxLength: const [4, 5, 5][i ~/ 12],
+      maxLength: 4,
       seed: 5000 + i * 131,
     ),
 ];

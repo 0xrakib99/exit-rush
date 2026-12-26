@@ -168,7 +168,7 @@ void main() {
     await tapKey(tester, 'home-levels');
     expect(find.text('Level 1'), findsOneWidget);
     await tapText(tester, 'Medium');
-    expect(find.text('Level 13'), findsNothing); // locked tiles hide number
+    expect(find.text('Level 101'), findsNothing); // locked tiles hide number
     expect(find.text('Locked'), findsWidgets);
     await tapText(tester, 'Hard');
     expect(find.text('Locked'), findsWidgets);
@@ -283,7 +283,7 @@ void main() {
     await tapKey(tester, 'gameover-retry');
     expect(find.text('LEVEL'), findsOneWidget);
     expect(find.byIcon(Icons.favorite), findsNWidgets(3));
-    expect(find.textContaining('Clear arrows • 0/18'), findsOneWidget);
+    expect(find.textContaining('Clear arrows • 0/25'), findsOneWidget);
 
     await die(tester);
     await tapKey(tester, 'gameover-home');
@@ -299,12 +299,12 @@ void main() {
     await pumpApp(tester);
     await openPlay(tester);
     await winLevel1(tester);
-    expect(find.text('Arrows: 18/18'), findsOneWidget);
+    expect(find.text('Arrows: 25/25'), findsOneWidget);
 
     await tapKey(tester, 'complete-next');
     expect(find.text('LEVEL'), findsOneWidget);
     expect(find.text('2'), findsOneWidget);
-    expect(find.textContaining('Clear arrows • 0/18'), findsOneWidget);
+    expect(find.textContaining('Clear arrows • 0/25'), findsOneWidget);
     expect(tester.takeException(), isNull);
   });
 
@@ -315,7 +315,7 @@ void main() {
 
     await tapKey(tester, 'complete-replay');
     expect(find.text('LEVEL'), findsOneWidget);
-    expect(find.textContaining('Clear arrows • 0/18'), findsOneWidget);
+    expect(find.textContaining('Clear arrows • 0/25'), findsOneWidget);
 
     await winLevel1(tester);
     await tapKey(tester, 'complete-home');
