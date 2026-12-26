@@ -15,9 +15,11 @@ the top-right gear on Home.
 4. Clear arrows without a mistake to build a streak ("Amazing!
    10 in a row!"); 5 in a row earns the +3 crown bonus.
 5. Stuck? Tap Hint and a free arrow is marked. 3 hints per level.
-6. 300 levels, every level with 50+ arrows: 100 Easy (14x18
-   board, 50-54 arrows), 100 Medium (15x19, 58-62 arrows) and
-   100 Hard (16x20, 66-70 arrows).
+6. 300 levels, every level with 50+ long arrows: 100 Easy
+   (20x26 board, 50-54 arrows), 100 Medium (21x27, 55-59
+   arrows) and 100 Hard (22x28, 60-64 arrows). The board is
+   densely packed (about 84% of cells covered, v10), so very
+   little empty space is left.
    Finishing a level unlocks the next one. Stars: 3 with no heart
    lost, 2 with one lost, 1 otherwise.
 7. A timer (mm:ss) runs during each level — it pauses with the
@@ -48,7 +50,9 @@ the top-right gear on Home.
   (50/60/70/80/90/100/150), claimed from Home, balance on Home,
   complete screen and Settings
 - Game board: dotted grid (toggle), colourful arrows, stars and
-  settings gear on top, long tangled black/red arrows
+  settings gear on top, long tangled black/red arrows packed
+  densely with little empty space (tails grow into empty
+  cells while keeping every level solvable)
 - Bangla + English UI, switchable in Settings
 - No demo data, no dead buttons: every control works
 
@@ -59,7 +63,7 @@ the top-right gear on Home.
   `lib/controllers`, `lib/services`, `lib/screens`, `lib/widgets`.
   Game rules live in a pure-Dart `GameSession` and level generation
   in `level_data.dart`, so everything is unit-tested.
-- Application ID: `com.rakib.exit_rush`, version `1.0.0+9`.
+- Application ID: `com.rakib.exit_rush`, version `1.0.0+10`.
 
 ## Run
 

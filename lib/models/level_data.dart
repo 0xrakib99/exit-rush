@@ -67,10 +67,13 @@ class LevelSpec {
 
 /// 300 levels: 100 Easy (1-100), 100 Medium (101-200) and
 /// 100 Hard (201-300). Every level has at least 50 long tangled
-/// arrows (v9, screenshot style): Easy 20x26 board with 50-54
+/// arrows (screenshot style): Easy 20x26 board with 50-54
 /// arrows, Medium 21x27 with 55-59, Hard 22x28 with 60-64.
-/// Arrow lengths are 3-13 cells (mostly 4-7, some very long),
-/// drawn thin black/red in light theme. Solvable by construction.
+/// Arrow lengths are 3-13 cells. v10 densifies the board:
+/// after placement, arrow tails grow into empty cells (see
+/// [_densify]) and the fullest of 5 candidates wins, so about
+/// 84% of the board is covered (v9 was about 54%) and very
+/// little empty space is left. Solvable by construction.
 final List<LevelSpec> kLevels = [
   for (var i = 0; i < 300; i++)
     LevelSpec(
@@ -153,12 +156,124 @@ List<int>? solveLevel(LevelSpec spec, List<ArrowPath> arrows) {
 /// order exists before the player even starts.
 List<ArrowPath> generateLevel(LevelSpec spec) {
   var best = <ArrowPath>[];
+  var bestCells = -1;
+  var fallback = <ArrowPath>[];
+  var fullCandidates = 0;
   for (var attempt = 0; attempt < 80; attempt++) {
-    final arrows = _generateOnce(spec, spec.seed + attempt * 7919);
-    if (arrows.length > best.length) best = arrows;
-    if (arrows.length == spec.arrowCount) return arrows;
+    final placed = _generateOnce(spec, spec.seed + attempt * 7919);
+    if (placed.length < spec.arrowCount) {
+      // Safety fallback only; full boards are the norm. A
+      // densified partial board can cover more cells than a
+      // full one, so it must never compete with full boards.
+      if (placed.length > fallback.length) {
+        fallback = _densify(spec, placed, spec.seed + attempt * 104729);
+      }
+      continue;
+    }
+    fullCandidates++;
+    final arrows = _densify(spec, placed, spec.seed + attempt * 104729);
+    final cells = _occupiedCells(arrows);
+    if (cells > bestCells) {
+      best = arrows;
+      bestCells = cells;
+    }
+    // Keep the fullest of 5 full candidates (v10 density), but
+    // stop early on an almost completely covered board.
+    if (fullCandidates >= 5 || cells >= spec.cols * spec.rows * 0.88) {
+      return best;
+    }
   }
-  return best;
+  return fullCandidates > 0 ? best : fallback;
+}
+
+int _occupiedCells(List<ArrowPath> arrows) =>
+    arrows.fold(0, (sum, a) => sum + a.cells.length);
+
+/// Grow arrow tails into empty cells so the board looks full
+/// (v10: far less empty space) without breaking solvability.
+///
+/// Arrows were placed in reverse removal order, so arrow `i`
+/// is removed only after every arrow `j > i`. A new tail cell
+/// for arrow `i` is therefore safe unless it sits on the exit
+/// ray of an arrow removed before it (or on its own ray):
+/// arrows removed after it are still blocked either way, and
+/// by the time they must move, arrow `i` is already gone.
+/// Heads and directions never change, so the forbidden ray
+/// sets stay fixed while tails grow. Cells hugging walls and
+/// other arrows are preferred, which fills pockets instead of
+/// stranding isolated empty cells. Lengths stay within
+/// [LevelSpec.maxLength].
+List<ArrowPath> _densify(
+  LevelSpec spec,
+  List<ArrowPath> placed,
+  int seed,
+) {
+  if (placed.isEmpty) return placed;
+  final rng = math.Random(seed);
+  final bodies = [for (final a in placed) List<GridPos>.of(a.cells)];
+  final occupied = <GridPos>{
+    for (final body in bodies) ...body,
+  };
+  final rays = [for (final a in placed) exitRay(spec, a).toSet()];
+  final forbidden = List<Set<GridPos>>.filled(placed.length, const {});
+  var suffix = <GridPos>{};
+  for (var i = placed.length - 1; i >= 0; i--) {
+    forbidden[i] = {...suffix, ...rays[i]};
+    suffix = {...suffix, ...rays[i]};
+  }
+  final target = (spec.cols * spec.rows * 0.90).ceil();
+  var progress = true;
+  while (progress && occupied.length < target) {
+    progress = false;
+    final order = List<int>.generate(placed.length, (i) => i)
+      ..shuffle(rng);
+    // Shorter arrows grow first (with noise), so lengths stay
+    // spread out instead of a few arrows eating the board.
+    final keys = {
+      for (final i in order) i: bodies[i].length + rng.nextDouble() * 3,
+    };
+    order.sort((a, b) => keys[a]!.compareTo(keys[b]!));
+    for (final i in order) {
+      if (occupied.length >= target) break;
+      final body = bodies[i];
+      if (body.length >= spec.maxLength) continue;
+      final tail = body.first;
+      GridPos? bestCell;
+      var bestScore = -1.0;
+      for (final step in _dirs) {
+        final next = tail + step;
+        if (!_inside(spec, next) ||
+            occupied.contains(next) ||
+            forbidden[i].contains(next)) {
+          continue;
+        }
+        var score = rng.nextDouble();
+        for (final side in _dirs) {
+          final neighbour = next + side;
+          if (!_inside(spec, neighbour) || occupied.contains(neighbour)) {
+            score += 1;
+          }
+        }
+        if (score > bestScore) {
+          bestScore = score;
+          bestCell = next;
+        }
+      }
+      if (bestCell == null) continue;
+      body.insert(0, bestCell);
+      occupied.add(bestCell);
+      progress = true;
+    }
+  }
+  return [
+    for (var i = 0; i < placed.length; i++)
+      ArrowPath(
+        id: placed[i].id,
+        cells: bodies[i],
+        direction: placed[i].direction,
+        colorIndex: placed[i].colorIndex,
+      ),
+  ];
 }
 
 List<ArrowPath> _generateOnce(LevelSpec spec, int seed) {

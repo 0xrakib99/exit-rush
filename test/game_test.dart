@@ -53,17 +53,34 @@ void main() {
       test('level ${level.number} (${level.difficulty.name}) is clearable', () {
         final arrows = generateLevel(level);
         expect(arrows.length, level.arrowCount);
-        // v9 long arrows: average length at least 4.5 cells.
-        final avgLen = arrows.fold<int>(0, (s, a) => s + a.cells.length) / arrows.length;
-        expect(avgLen, greaterThanOrEqualTo(4.5), reason: 'level ${level.number} arrows too short');
+        // v10 denser board: tails grow into empty cells, so
+        // average length is at least 7 cells and at least 75%
+        // of the board is covered (v9 covered about 54%).
+        final occupiedCells =
+            arrows.fold<int>(0, (s, a) => s + a.cells.length);
+        final avgLen = occupiedCells / arrows.length;
+        expect(avgLen, greaterThanOrEqualTo(7.0), reason: 'level ${level.number} arrows too short');
+        expect(
+          occupiedCells / (level.cols * level.rows),
+          greaterThanOrEqualTo(0.75),
+          reason: 'level ${level.number} board too empty',
+        );
         // No two arrows share a cell; every cell is on the board.
         final seen = <GridPos>{};
         for (final a in arrows) {
           expect(a.cells.length, greaterThanOrEqualTo(level.minLength));
+          expect(a.cells.length, lessThanOrEqualTo(level.maxLength));
           for (final cell in a.cells) {
             expect(seen.add(cell), isTrue, reason: 'overlap at $cell');
             expect(cell.x, inInclusiveRange(0, level.cols - 1));
             expect(cell.y, inInclusiveRange(0, level.rows - 1));
+          }
+          // Every step of the path (including grown tails)
+          // moves to a neighbouring cell.
+          for (var i = 1; i < a.cells.length; i++) {
+            final step = (a.cells[i].x - a.cells[i - 1].x).abs() +
+                (a.cells[i].y - a.cells[i - 1].y).abs();
+            expect(step, 1, reason: 'level ${level.number} arrow ${a.id}');
           }
           // Head direction matches the last step of the path.
           final step = GridPos(

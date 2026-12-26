@@ -78,7 +78,7 @@ void main() {
     // Settings is only the top-right gear, no duplicate button.
     expect(find.byIcon(Icons.settings), findsOneWidget);
     expect(find.text('Settings'), findsNothing);
-    expect(find.textContaining('v1.0.0+9'), findsOneWidget);
+    expect(find.textContaining('v1.0.0+10'), findsOneWidget);
     expect(tester.takeException(), isNull);
   });
 
@@ -126,7 +126,7 @@ void main() {
     await tester.pump(const Duration(milliseconds: 700));
     expect(find.text('Sound effects'), findsWidgets);
     expect(find.text('Vibration'), findsOneWidget);
-    expect(find.textContaining('v1.0.0+9'), findsOneWidget);
+    expect(find.textContaining('v1.0.0+10'), findsOneWidget);
 
     await tester.tap(find.text('বাংলা'));
     await tester.pump();

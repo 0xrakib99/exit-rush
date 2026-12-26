@@ -254,7 +254,7 @@ class SettingsScreen extends StatelessWidget {
                             style: TextStyle(color: p.muted, fontSize: 14),
                           ),
                           const SizedBox(height: 8),
-                          _infoRow(context, s.version, 'v1.0.0+9'),
+                          _infoRow(context, s.version, 'v1.0.0+10'),
                         ],
                       ),
                     ),

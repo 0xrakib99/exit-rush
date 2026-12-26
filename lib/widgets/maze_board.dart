@@ -7,7 +7,8 @@ import '../models/level_data.dart';
 import 'app_ui.dart';
 
 /// The arrow board. Tap an arrow to move it out. Arrow strokes
-/// are thin (stroke 0.16 of a cell), but the tap target is
+/// are thin (stroke 0.19 of a cell, slightly fuller in v10 so
+/// the denser board reads clearly), but the tap target is
 /// still the whole cell.
 class ArrowBoard extends StatefulWidget {
   const ArrowBoard({
@@ -163,7 +164,7 @@ class _BoardPainter extends CustomPainter {
           Paint()
             ..color = palette.text.withValues(alpha: 0.55)
             ..style = PaintingStyle.stroke
-            ..strokeWidth = cell * 0.20
+            ..strokeWidth = cell * 0.30
             ..strokeCap = StrokeCap.round
             ..strokeJoin = StrokeJoin.round,
         );
@@ -223,7 +224,7 @@ class _BoardPainter extends CustomPainter {
       Paint()
         ..color = color
         ..style = PaintingStyle.stroke
-        ..strokeWidth = cell * 0.16
+        ..strokeWidth = cell * 0.19
         ..strokeCap = StrokeCap.round
         ..strokeJoin = StrokeJoin.round,
     );

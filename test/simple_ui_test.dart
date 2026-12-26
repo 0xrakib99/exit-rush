@@ -22,8 +22,9 @@ void main() {
       expect(source, isNot(contains(banned)), reason: banned);
     }
     expect(File('lib/widgets/balloon_cat.dart').existsSync(), isFalse);
-    // v6: arrows drawn thinner than v5 (0.22 of a cell).
-    expect(source, contains('cell * 0.16'));
+    // v10: arrows drawn at 0.19 of a cell (fuller than v9's
+    // 0.16, still thinner than v5's 0.22).
+    expect(source, contains('cell * 0.19'));
     expect(source, isNot(contains('strokeWidth = cell * 0.22')));
   });
 }
