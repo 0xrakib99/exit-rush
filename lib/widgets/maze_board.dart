@@ -18,6 +18,7 @@ class ArrowBoard extends StatefulWidget {
     this.exitProgress = 0,
     this.shakingId = -1,
     this.shakeProgress = 0,
+    this.showDots = true,
   });
 
   final GameSession session;
@@ -30,6 +31,9 @@ class ArrowBoard extends StatefulWidget {
   /// Arrow shaking after a blocked tap.
   final int shakingId;
   final double shakeProgress;
+
+  /// Dotted grid behind the arrows.
+  final bool showDots;
 
   @override
   State<ArrowBoard> createState() => _ArrowBoardState();
@@ -50,14 +54,15 @@ class _ArrowBoardState extends State<ArrowBoard>
 
   @override
   Widget build(BuildContext context) {
+    final p = paletteOf(context);
     final spec = widget.session.spec;
     return AspectRatio(
       aspectRatio: spec.cols / spec.rows,
       child: Container(
         decoration: BoxDecoration(
-          color: const Color(0xFF191D20),
+          color: p.board,
           borderRadius: BorderRadius.circular(10),
-          border: Border.all(color: kBorder),
+          border: Border.all(color: p.border),
         ),
         child: LayoutBuilder(
           builder: (context, constraints) {
@@ -82,6 +87,8 @@ class _ArrowBoardState extends State<ArrowBoard>
                 animation: _pulse,
                 builder: (context, _) => CustomPaint(
                   painter: _BoardPainter(
+                    showDots: widget.showDots,
+                    palette: p,
                     session: widget.session,
                     pulse: _pulse.value,
                     exitingArrow: widget.exitingArrow,
@@ -102,6 +109,8 @@ class _ArrowBoardState extends State<ArrowBoard>
 
 class _BoardPainter extends CustomPainter {
   _BoardPainter({
+    required this.showDots,
+    required this.palette,
     required this.session,
     required this.pulse,
     required this.exitingArrow,
@@ -110,12 +119,16 @@ class _BoardPainter extends CustomPainter {
     required this.shakeProgress,
   });
 
+  final bool showDots;
+  final AppPalette palette;
   final GameSession session;
   final double pulse;
   final ArrowPath? exitingArrow;
   final double exitProgress;
   final int shakingId;
   final double shakeProgress;
+
+  /// Dotted grid behind the arrows.
 
   @override
   void paint(Canvas canvas, Size size) {
@@ -128,6 +141,16 @@ class _BoardPainter extends CustomPainter {
     Offset centre(GridPos p) =>
         origin + Offset((p.x + 0.5) * cell, (p.y + 0.5) * cell);
 
+    // Dotted grid, one dot per cell.
+    if (showDots) {
+      final dotPaint = Paint()..color = palette.faint.withValues(alpha: 0.45);
+      for (var y = 0; y < spec.rows; y++) {
+        for (var x = 0; x < spec.cols; x++) {
+          canvas.drawCircle(centre(GridPos(x, y)), cell * 0.045, dotPaint);
+        }
+      }
+    }
+
     // Plain outline under the hinted arrow.
     final hintId = session.hintArrowId;
     if (hintId != null) {
@@ -137,7 +160,7 @@ class _BoardPainter extends CustomPainter {
           canvas,
           [for (final c in arrow.cells) centre(c)],
           Paint()
-            ..color = Colors.white.withValues(alpha: 0.55)
+            ..color = palette.text.withValues(alpha: 0.55)
             ..style = PaintingStyle.stroke
             ..strokeWidth = cell * 0.20
             ..strokeCap = StrokeCap.round
@@ -191,7 +214,8 @@ class _BoardPainter extends CustomPainter {
     List<Offset> points,
     double cell,
   ) {
-    final color = kArrowPalette[arrow.colorIndex % kArrowPalette.length];
+    final colors = palette.arrowPalette;
+    final color = colors[arrow.colorIndex % colors.length];
     _strokePath(
       canvas,
       points,

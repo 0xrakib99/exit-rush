@@ -20,6 +20,7 @@ class HowToPlayScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final p = paletteOf(context);
     return Scaffold(
       body: AppBackground(
         child: Obx(() {
@@ -32,14 +33,14 @@ class HowToPlayScreen extends StatelessWidget {
                 child: Row(
                   children: [
                     IconButton(
-                      icon: const Icon(Icons.arrow_back, color: Colors.white),
+                      icon: Icon(Icons.arrow_back, color: p.text),
                       onPressed: () => Navigator.of(context).pop(),
                     ),
                     Expanded(
                       child: Text(
                         s.howToPlay,
-                        style: const TextStyle(
-                          color: Colors.white,
+                        style: TextStyle(
+                          color: p.text,
                           fontSize: 24,
                           fontWeight: FontWeight.w600,
                         ),
@@ -57,20 +58,20 @@ class HowToPlayScreen extends StatelessWidget {
                     return Container(
                       padding: const EdgeInsets.all(16),
                       decoration: BoxDecoration(
-                        color: kSurface,
+                        color: p.surface,
                         borderRadius: BorderRadius.circular(10),
-                        border: Border.all(color: kBorder),
+                        border: Border.all(color: p.border),
                       ),
                       child: Row(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          Icon(_icons[index], color: kAccent),
+                          Icon(_icons[index], color: p.accent),
                           const SizedBox(width: 14),
                           Expanded(
                             child: Text(
                               s.howToSteps[index],
-                              style: const TextStyle(
-                                color: Colors.white,
+                              style: TextStyle(
+                                color: p.text,
                                 fontSize: 15,
                                 height: 1.4,
                               ),

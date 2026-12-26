@@ -52,6 +52,7 @@ class _LevelsScreenState extends State<LevelsScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final p = paletteOf(context);
     return Scaffold(
       body: AppBackground(
         child: Obx(() {
@@ -68,14 +69,14 @@ class _LevelsScreenState extends State<LevelsScreen> {
                 child: Row(
                   children: [
                     IconButton(
-                      icon: const Icon(Icons.arrow_back, color: Colors.white),
+                      icon: Icon(Icons.arrow_back, color: p.text),
                       onPressed: () => Navigator.of(context).pop(),
                     ),
                     Expanded(
                       child: Text(
                         s.levels,
-                        style: const TextStyle(
-                          color: Colors.white,
+                        style: TextStyle(
+                          color: p.text,
                           fontSize: 24,
                           fontWeight: FontWeight.w600,
                         ),
@@ -125,15 +126,15 @@ class _LevelsScreenState extends State<LevelsScreen> {
                     final bestMs = widget.app.bestTimeMs(level.number);
                     final isCurrent = level.number == widget.app.nextPlayLevel;
                     return Material(
-                      color: unlocked ? kSurface : const Color(0xFF191D20),
+                      color: unlocked ? p.surface : p.surfaceAlt,
                       shape: RoundedRectangleBorder(
                         borderRadius: BorderRadius.circular(10),
                         side: BorderSide(
                           color: isCurrent
-                              ? kAccent
+                              ? p.accent
                               : unlocked
-                              ? const Color(0xFF6FA287)
-                              : const Color(0xFF343B40),
+                              ? p.accent
+                              : p.border,
                           width: isCurrent ? 2 : 1,
                         ),
                       ),
@@ -158,19 +159,15 @@ class _LevelsScreenState extends State<LevelsScreen> {
                               if (unlocked)
                                 Text(
                                   '${level.number}',
-                                  style: const TextStyle(
-                                    color: Colors.white,
+                                  style: TextStyle(
+                                    color: p.text,
                                     fontSize: 17,
                                     height: 1.0,
                                     fontWeight: FontWeight.w700,
                                   ),
                                 )
                               else
-                                const Icon(
-                                  Icons.lock,
-                                  color: Color(0xFF9AA0A6),
-                                  size: 17,
-                                ),
+                                Icon(Icons.lock, color: p.faint, size: 17),
                               const SizedBox(height: 1),
                               FittedBox(
                                 fit: BoxFit.scaleDown,
@@ -182,8 +179,8 @@ class _LevelsScreenState extends State<LevelsScreen> {
                                             '${formatElapsedMs(bestMs)}'
                                       : '${s.level} ${level.number}',
                                   maxLines: 1,
-                                  style: const TextStyle(
-                                    color: Color(0xFFA8ADB3),
+                                  style: TextStyle(
+                                    color: p.muted,
                                     fontSize: 9,
                                     height: 1.0,
                                   ),
@@ -197,9 +194,7 @@ class _LevelsScreenState extends State<LevelsScreen> {
                                     Icon(
                                       Icons.star,
                                       size: 10,
-                                      color: i < stars
-                                          ? const Color(0xFFD9B45B)
-                                          : const Color(0xFF343B40),
+                                      color: i < stars ? p.gold : p.border,
                                     ),
                                 ],
                               ),
@@ -223,11 +218,12 @@ class _LevelsScreenState extends State<LevelsScreen> {
     required bool selected,
     required VoidCallback onTap,
   }) {
+    final p = paletteOf(context);
     return Material(
-      color: selected ? kAccent : kSurface,
+      color: selected ? p.accent : p.surface,
       shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.circular(10),
-        side: const BorderSide(color: kAccent, width: 1),
+        side: BorderSide(color: p.accent, width: 1),
       ),
       child: InkWell(
         borderRadius: BorderRadius.circular(10),
@@ -238,7 +234,7 @@ class _LevelsScreenState extends State<LevelsScreen> {
             label,
             textAlign: TextAlign.center,
             style: TextStyle(
-              color: selected ? const Color(0xFFFFFFFF) : Colors.white,
+              color: selected ? const Color(0xFFFFFFFF) : p.text,
               fontSize: 14,
               fontWeight: FontWeight.w600,
             ),

@@ -11,20 +11,27 @@ class ExitRushApp extends StatelessWidget {
   final AppController app;
   final SoundService sound;
 
+  ThemeData _theme(AppPalette p, Brightness brightness) {
+    return ThemeData(
+      brightness: brightness,
+      colorScheme: ColorScheme.fromSeed(
+        seedColor: p.accent,
+        brightness: brightness,
+      ).copyWith(surface: p.surface, onSurface: p.text, primary: p.accent),
+      scaffoldBackgroundColor: p.background,
+      dialogTheme: DialogThemeData(backgroundColor: p.surface),
+      useMaterial3: true,
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     return GetMaterialApp(
       title: 'EXIT RUSH',
       debugShowCheckedModeBanner: false,
-      theme: ThemeData(
-        brightness: Brightness.dark,
-        colorScheme: ColorScheme.fromSeed(
-          seedColor: kAccent,
-          brightness: Brightness.dark,
-        ),
-        scaffoldBackgroundColor: kBackground,
-        useMaterial3: true,
-      ),
+      theme: _theme(AppPalette.light, Brightness.light),
+      darkTheme: _theme(AppPalette.dark, Brightness.dark),
+      themeMode: app.darkTheme.value ? ThemeMode.dark : ThemeMode.light,
       home: SplashScreen(app: app, sound: sound),
     );
   }

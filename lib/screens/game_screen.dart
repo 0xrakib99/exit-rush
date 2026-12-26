@@ -11,11 +11,12 @@ import '../services/sound_service.dart';
 import '../widgets/maze_board.dart';
 import '../widgets/app_ui.dart';
 import 'end_screens.dart';
+import 'settings_screen.dart';
 
-/// Gameplay screen: plain dark background, header
-/// (back / LEVEL / hearts / progress % / restart), streak line,
-/// clear-arrows goal title and the big arrow board using
-/// nearly the full screen width.
+/// Gameplay screen: top bar (restart / theme / stars / settings),
+/// header (back / LEVEL / hearts / progress %), streak line,
+/// clear-arrows goal, dotted-grid colourful arrow board and a
+/// zoom slider at the bottom.
 class GameScreen extends StatefulWidget {
   const GameScreen({
     super.key,
@@ -40,6 +41,12 @@ class _GameScreenState extends State<GameScreen>
   late final Ticker _clockTicker;
   String? _message;
   bool _navigated = false;
+
+  /// Board zoom (1.0–2.0) from the bottom slider / pinch.
+  double _zoom = 1;
+  bool _showDots = true;
+  Size _boardSize = Size.zero;
+  final TransformationController _boardTransform = TransformationController();
 
   /// True while the pause screen is open (timer already paused).
   bool _inPauseScreen = false;
@@ -100,6 +107,7 @@ class _GameScreenState extends State<GameScreen>
     _game.stopTimer();
     _exitAnim.dispose();
     _shakeAnim.dispose();
+    _boardTransform.dispose();
     super.dispose();
   }
 
@@ -126,6 +134,7 @@ class _GameScreenState extends State<GameScreen>
       levelNumber: widget.levelNumber,
       earnedStars: _session.stars,
       elapsedMs: completionMs,
+      crownBonus: _session.crownBonus,
     );
     if (!mounted) return;
     // CompleteScreen navigates with its own live context (v4 fix:
@@ -144,6 +153,8 @@ class _GameScreenState extends State<GameScreen>
           completionTimeMs: completionMs,
           bestTimeMs: result.bestTimeMs,
           isNewBest: result.isNewBest,
+          coinsEarned: result.coinsEarned,
+          coinBalance: result.coinBalance,
         ),
       ),
     );
@@ -166,6 +177,32 @@ class _GameScreenState extends State<GameScreen>
         ),
       ),
     );
+  }
+
+  Future<void> _confirmRestart() async {
+    if (!widget.app.confirmRestart.value) {
+      _restart();
+      return;
+    }
+    final s = widget.app.strings;
+    final confirmed = await showDialog<bool>(
+      context: context,
+      builder: (dialogContext) => AlertDialog(
+        title: Text(s.restartConfirmTitle),
+        content: Text(s.restartConfirmBody),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.of(dialogContext).pop(false),
+            child: Text(s.cancel),
+          ),
+          FilledButton(
+            onPressed: () => Navigator.of(dialogContext).pop(true),
+            child: Text(s.restart),
+          ),
+        ],
+      ),
+    );
+    if (confirmed == true && mounted) _restart();
   }
 
   void _restart() {
@@ -214,19 +251,20 @@ class _GameScreenState extends State<GameScreen>
     String tooltip, {
     Key? key,
   }) {
+    final p = paletteOf(context);
     return Tooltip(
       key: key,
       message: tooltip,
       child: Material(
-        color: kSurface,
-        shape: const CircleBorder(side: BorderSide(color: kBorder)),
+        color: p.surface,
+        shape: CircleBorder(side: BorderSide(color: p.border)),
         child: InkWell(
           customBorder: const CircleBorder(),
           onTap: onPressed,
           child: SizedBox(
             width: 44,
             height: 44,
-            child: Icon(icon, color: Colors.white, size: 24),
+            child: Icon(icon, color: p.text, size: 24),
           ),
         ),
       ),
@@ -234,19 +272,146 @@ class _GameScreenState extends State<GameScreen>
   }
 
   Widget _pill({required Widget child}) {
+    final p = paletteOf(context);
     return Container(
       height: 48,
       padding: const EdgeInsets.symmetric(horizontal: 10),
       decoration: BoxDecoration(
-        color: kSurface,
+        color: p.surface,
         borderRadius: BorderRadius.circular(10),
-        border: Border.all(color: kBorder),
+        border: Border.all(color: p.border),
       ),
       child: Center(child: child),
     );
   }
 
+  Future<void> _openSettings() async {
+    if (_game.isAnimating) return;
+    _game.pauseTimer();
+    _inPauseScreen = true;
+    await Navigator.of(context).push(
+      MaterialPageRoute<void>(builder: (_) => SettingsScreen(app: widget.app)),
+    );
+    _inPauseScreen = false;
+    if (!mounted) return;
+    if (WidgetsBinding.instance.lifecycleState == AppLifecycleState.resumed) {
+      _game.resumeTimer();
+    } else {
+      _pausedByBackground = true;
+    }
+  }
+
+  void _setZoom(double value) {
+    final zoom = value.clamp(1.0, 2.0);
+    setState(() => _zoom = zoom);
+    final size = _boardSize;
+    _boardTransform.value = Matrix4.identity()
+      ..translateByDouble(
+        size.width * (1 - zoom) / 2,
+        size.height * (1 - zoom) / 2,
+        0,
+        1,
+      )
+      ..scaleByDouble(zoom, zoom, 1, 1);
+  }
+
+  /// Screenshot-style top bar: restart + theme on the left, stars
+  /// in the centre, settings gear at the top-right.
+  Widget _topBar() {
+    final p = paletteOf(context);
+    final s = widget.app.strings;
+    return Row(
+      children: [
+        _circleButton(
+          Icons.refresh,
+          _confirmRestart,
+          s.restart,
+          key: const ValueKey('game-restart'),
+        ),
+        const SizedBox(width: 8),
+        _circleButton(
+          Icons.palette_outlined,
+          () => widget.app.setDarkTheme(!widget.app.darkTheme.value),
+          s.appearance,
+          key: const ValueKey('game-theme'),
+        ),
+        Expanded(
+          child: Row(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              for (var i = 0; i < 3; i++)
+                Icon(
+                  Icons.star,
+                  key: ValueKey('game-star-$i'),
+                  size: 30,
+                  color: i < _session.hearts ? p.gold : p.border,
+                ),
+            ],
+          ),
+        ),
+        _circleButton(
+          Icons.settings,
+          _openSettings,
+          s.settings,
+          key: const ValueKey('game-settings'),
+        ),
+      ],
+    );
+  }
+
+  /// Bottom bar: dot-grid toggle, zoom slider, zoom reset.
+  Widget _zoomBar() {
+    final p = paletteOf(context);
+    final s = widget.app.strings;
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 4),
+      decoration: BoxDecoration(
+        color: p.surface,
+        borderRadius: BorderRadius.circular(28),
+        border: Border.all(color: p.border),
+      ),
+      child: Row(
+        children: [
+          IconButton(
+            key: const ValueKey('board-grid-toggle'),
+            tooltip: s.gridDots,
+            icon: Icon(Icons.grid_4x4, color: _showDots ? p.accent : p.faint),
+            onPressed: () => setState(() => _showDots = !_showDots),
+          ),
+          IconButton(
+            key: const ValueKey('board-zoom-out'),
+            tooltip: s.zoom,
+            icon: Icon(Icons.remove_circle_outline, color: p.text),
+            onPressed: () => _setZoom(_zoom - 0.25),
+          ),
+          Expanded(
+            child: Slider(
+              key: const ValueKey('board-zoom'),
+              value: _zoom,
+              min: 1,
+              max: 2,
+              onChanged: _setZoom,
+            ),
+          ),
+          IconButton(
+            key: const ValueKey('board-zoom-in'),
+            tooltip: s.zoom,
+            icon: Icon(Icons.add_circle_outline, color: p.text),
+            onPressed: () => _setZoom(_zoom + 0.25),
+          ),
+          IconButton(
+            key: const ValueKey('board-zoom-reset'),
+            tooltip: s.zoom,
+            icon: Icon(Icons.search, color: p.text),
+            onPressed: () => _setZoom(1),
+          ),
+        ],
+      ),
+    );
+  }
+
   Widget _header() {
+    final p = paletteOf(context);
     final s = widget.app.strings;
     return Row(
       children: [
@@ -266,8 +431,8 @@ class _GameScreenState extends State<GameScreen>
                 children: [
                   Text(
                     s.levelCaps,
-                    style: const TextStyle(
-                      color: Colors.white,
+                    style: TextStyle(
+                      color: p.text,
                       fontSize: 11,
                       fontWeight: FontWeight.w700,
                       letterSpacing: 0.4,
@@ -275,8 +440,8 @@ class _GameScreenState extends State<GameScreen>
                   ),
                   Text(
                     '${widget.levelNumber}',
-                    style: const TextStyle(
-                      color: Colors.white,
+                    style: TextStyle(
+                      color: p.text,
                       fontSize: 16,
                       fontWeight: FontWeight.w700,
                       height: 1,
@@ -303,9 +468,7 @@ class _GameScreenState extends State<GameScreen>
                           ? Icons.favorite
                           : Icons.favorite_border,
                       size: 24,
-                      color: i < _session.hearts
-                          ? kHeartRed
-                          : const Color(0xFF6B7178),
+                      color: i < _session.hearts ? p.danger : p.faint,
                     ),
                   ],
                 ],
@@ -325,8 +488,8 @@ class _GameScreenState extends State<GameScreen>
                 children: [
                   Text(
                     '${_session.progressPercent}%',
-                    style: const TextStyle(
-                      color: Colors.white,
+                    style: TextStyle(
+                      color: p.text,
                       fontSize: 15,
                       fontWeight: FontWeight.w600,
                       height: 1,
@@ -340,8 +503,8 @@ class _GameScreenState extends State<GameScreen>
                       child: LinearProgressIndicator(
                         value: _session.progressPercent / 100,
                         minHeight: 6,
-                        backgroundColor: const Color(0xFF2B3035),
-                        valueColor: const AlwaysStoppedAnimation(kAccent),
+                        backgroundColor: p.progressTrack,
+                        valueColor: AlwaysStoppedAnimation(p.accent),
                       ),
                     ),
                   ),
@@ -350,42 +513,32 @@ class _GameScreenState extends State<GameScreen>
             ),
           ),
         ),
-        const SizedBox(width: 8),
-        _circleButton(
-          Icons.refresh,
-          _restart,
-          s.restart,
-          key: const ValueKey('game-restart'),
-        ),
       ],
     );
   }
 
   Widget _streakPill() {
+    final p = paletteOf(context);
     final s = widget.app.strings;
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 7),
       decoration: BoxDecoration(
-        color: kSurface,
+        color: p.surface,
         borderRadius: BorderRadius.circular(10),
-        border: Border.all(color: kBorder),
+        border: Border.all(color: p.border),
       ),
       child: Row(
         mainAxisSize: MainAxisSize.min,
         children: [
-          const Icon(
-            Icons.local_fire_department,
-            color: Color(0xFFD08C60),
-            size: 19,
-          ),
+          Icon(Icons.local_fire_department, color: p.orange, size: 19),
           const SizedBox(width: 6),
           Flexible(
             child: Text(
               s.streakMessage(_session.streak),
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
-              style: const TextStyle(
-                color: Colors.white,
+              style: TextStyle(
+                color: p.text,
                 fontSize: 14,
                 fontWeight: FontWeight.w700,
               ),
@@ -397,24 +550,25 @@ class _GameScreenState extends State<GameScreen>
   }
 
   Widget _timerPill() {
+    final p = paletteOf(context);
     return Container(
       key: const ValueKey('game-timer'),
       padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 7),
       decoration: BoxDecoration(
-        color: kSurface,
+        color: p.surface,
         borderRadius: BorderRadius.circular(10),
-        border: Border.all(color: kBorder),
+        border: Border.all(color: p.border),
       ),
       child: Row(
         mainAxisSize: MainAxisSize.min,
         children: [
-          const Icon(Icons.timer_outlined, color: kAccent, size: 19),
+          Icon(Icons.timer_outlined, color: p.accent, size: 19),
           const SizedBox(width: 6),
           Obx(
             () => Text(
               formatElapsed(Duration(seconds: _game.elapsedSeconds.value)),
-              style: const TextStyle(
-                color: Colors.white,
+              style: TextStyle(
+                color: p.text,
                 fontSize: 14,
                 fontWeight: FontWeight.w700,
                 fontFeatures: [FontFeature.tabularFigures()],
@@ -427,6 +581,7 @@ class _GameScreenState extends State<GameScreen>
   }
 
   Widget _goalTitle() {
+    final p = paletteOf(context);
     final s = widget.app.strings;
     return FittedBox(
       fit: BoxFit.scaleDown,
@@ -435,8 +590,8 @@ class _GameScreenState extends State<GameScreen>
         children: [
           Text(
             '${s.clearArrows} • ${_session.arrowsCleared}/${_session.totalArrows} (+3 ',
-            style: const TextStyle(
-              color: Colors.white,
+            style: TextStyle(
+              color: p.text,
               fontSize: 19,
               fontWeight: FontWeight.w700,
               letterSpacing: 0.2,
@@ -445,14 +600,12 @@ class _GameScreenState extends State<GameScreen>
           Icon(
             Icons.workspace_premium,
             size: 22,
-            color: _session.crownBonus > 0
-                ? const Color(0xFFD9B45B)
-                : const Color(0xFF8A9096),
+            color: _session.crownBonus > 0 ? p.gold : p.faint,
           ),
-          const Text(
+          Text(
             ')',
             style: TextStyle(
-              color: Colors.white,
+              color: p.text,
               fontSize: 19,
               fontWeight: FontWeight.w700,
             ),
@@ -463,16 +616,17 @@ class _GameScreenState extends State<GameScreen>
   }
 
   Widget _actionRow() {
+    final p = paletteOf(context);
     final s = widget.app.strings;
     return Row(
       mainAxisAlignment: MainAxisAlignment.center,
       children: [
         Material(
           key: const ValueKey('game-hint'),
-          color: kSurface,
+          color: p.surface,
           shape: RoundedRectangleBorder(
             borderRadius: BorderRadius.circular(10),
-            side: const BorderSide(color: kBorder),
+            side: BorderSide(color: p.border),
           ),
           child: InkWell(
             borderRadius: BorderRadius.circular(10),
@@ -482,16 +636,12 @@ class _GameScreenState extends State<GameScreen>
               child: Row(
                 mainAxisSize: MainAxisSize.min,
                 children: [
-                  const Icon(
-                    Icons.lightbulb_outline,
-                    color: Color(0xFFD9B45B),
-                    size: 19,
-                  ),
+                  Icon(Icons.lightbulb_outline, color: p.gold, size: 19),
                   const SizedBox(width: 6),
                   Text(
                     '${s.hint} • ${_session.hintsLeft}',
-                    style: const TextStyle(
-                      color: Colors.white,
+                    style: TextStyle(
+                      color: p.text,
                       fontSize: 14,
                       fontWeight: FontWeight.w700,
                     ),
@@ -504,17 +654,17 @@ class _GameScreenState extends State<GameScreen>
         const SizedBox(width: 12),
         Material(
           key: const ValueKey('game-pause'),
-          color: kSurface,
-          shape: const CircleBorder(side: BorderSide(color: kBorder)),
+          color: p.surface,
+          shape: CircleBorder(side: BorderSide(color: p.border)),
           child: InkWell(
             customBorder: const CircleBorder(),
             onTap: _pause,
             child: Tooltip(
               message: s.pause,
-              child: const SizedBox(
+              child: SizedBox(
                 width: 38,
                 height: 38,
-                child: Icon(Icons.pause, color: Colors.white, size: 20),
+                child: Icon(Icons.pause, color: p.text, size: 20),
               ),
             ),
           ),
@@ -525,6 +675,7 @@ class _GameScreenState extends State<GameScreen>
 
   @override
   Widget build(BuildContext context) {
+    final p = paletteOf(context);
     return Scaffold(
       body: AppBackground(
         child: SingleChildScrollView(
@@ -536,16 +687,22 @@ class _GameScreenState extends State<GameScreen>
                 // Read observables synchronously so Obx tracks them.
                 _game.revision.value;
                 widget.app.bangla.value;
+                widget.app.showTimer.value;
+                widget.app.darkTheme.value;
                 return Column(
                   children: [
+                    _topBar(),
+                    const SizedBox(height: 10),
                     _header(),
                     const SizedBox(height: 12),
                     Row(
                       mainAxisAlignment: MainAxisAlignment.center,
                       children: [
                         Flexible(child: _streakPill()),
-                        const SizedBox(width: 8),
-                        _timerPill(),
+                        if (widget.app.showTimer.value) ...[
+                          const SizedBox(width: 8),
+                          _timerPill(),
+                        ],
                       ],
                     ),
                     const SizedBox(height: 20),
@@ -560,25 +717,58 @@ class _GameScreenState extends State<GameScreen>
                             : Text(
                                 _message!,
                                 textAlign: TextAlign.center,
-                                style: const TextStyle(
-                                  color: Color(0xFFD9B45B),
+                                style: TextStyle(
+                                  color: p.gold,
                                   fontSize: 14,
                                   fontWeight: FontWeight.w600,
                                 ),
                               ),
                       ),
                     ),
-                    AnimatedBuilder(
-                      animation: Listenable.merge([_exitAnim, _shakeAnim]),
-                      builder: (context, _) => ArrowBoard(
-                        session: _session,
-                        onTapCell: _onTapCell,
-                        exitingArrow: _game.exitingArrow.value,
-                        exitProgress: _exitAnim.value,
-                        shakingId: _game.shakingId.value,
-                        shakeProgress: _shakeAnim.value,
-                      ),
+                    LayoutBuilder(
+                      builder: (context, constraints) {
+                        final width = constraints.maxWidth;
+                        final height = width * _spec.rows / _spec.cols;
+                        _boardSize = Size(width, height);
+                        return ClipRRect(
+                          borderRadius: BorderRadius.circular(10),
+                          child: SizedBox(
+                            width: width,
+                            height: height,
+                            child: InteractiveViewer(
+                              transformationController: _boardTransform,
+                              minScale: 1,
+                              maxScale: 2,
+                              panEnabled: _zoom > 1,
+                              onInteractionUpdate: (_) {
+                                final scale = _boardTransform.value
+                                    .getMaxScaleOnAxis();
+                                if ((scale - _zoom).abs() > 0.01) {
+                                  setState(() => _zoom = scale.clamp(1.0, 2.0));
+                                }
+                              },
+                              child: AnimatedBuilder(
+                                animation: Listenable.merge([
+                                  _exitAnim,
+                                  _shakeAnim,
+                                ]),
+                                builder: (context, _) => ArrowBoard(
+                                  session: _session,
+                                  onTapCell: _onTapCell,
+                                  exitingArrow: _game.exitingArrow.value,
+                                  exitProgress: _exitAnim.value,
+                                  shakingId: _game.shakingId.value,
+                                  shakeProgress: _shakeAnim.value,
+                                  showDots: _showDots,
+                                ),
+                              ),
+                            ),
+                          ),
+                        );
+                      },
                     ),
+                    const SizedBox(height: 12),
+                    _zoomBar(),
                   ],
                 );
               }),

@@ -42,6 +42,7 @@ class _SplashScreenState extends State<SplashScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final p = paletteOf(context);
     return Scaffold(
       body: AppBackground(
         child: Center(
@@ -51,14 +52,14 @@ class _SplashScreenState extends State<SplashScreen> {
             return Column(
               mainAxisSize: MainAxisSize.min,
               children: [
-                const Icon(Icons.arrow_forward, color: kAccent, size: 44),
+                Icon(Icons.arrow_forward, color: p.accent, size: 44),
                 const SizedBox(height: 20),
-                const FittedBox(
+                FittedBox(
                   fit: BoxFit.scaleDown,
                   child: Text(
                     'EXIT RUSH',
                     style: TextStyle(
-                      color: Colors.white,
+                      color: p.text,
                       fontSize: 36,
                       fontWeight: FontWeight.w700,
                       letterSpacing: 0.5,
@@ -69,27 +70,21 @@ class _SplashScreenState extends State<SplashScreen> {
                 Text(
                   s.tagline,
                   textAlign: TextAlign.center,
-                  style: const TextStyle(
-                    color: Color(0xFFA8ADB3),
-                    fontSize: 16,
-                  ),
+                  style: TextStyle(color: p.muted, fontSize: 16),
                 ),
                 const SizedBox(height: 28),
-                const SizedBox(
+                SizedBox(
                   width: 120,
                   child: LinearProgressIndicator(
                     minHeight: 3,
-                    backgroundColor: Color(0xFF2B3035),
-                    valueColor: AlwaysStoppedAnimation(kAccent),
+                    backgroundColor: p.progressTrack,
+                    valueColor: AlwaysStoppedAnimation(p.accent),
                   ),
                 ),
                 const SizedBox(height: 16),
                 Text(
-                  '${s.version} v1.0.0+7',
-                  style: const TextStyle(
-                    color: Color(0xFF9AA0A6),
-                    fontSize: 13,
-                  ),
+                  '${s.version} v1.0.0+8',
+                  style: TextStyle(color: p.faint, fontSize: 13),
                 ),
               ],
             );

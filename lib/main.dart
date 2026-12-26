@@ -11,6 +11,9 @@ Future<void> main() async {
   await Hive.initFlutter();
   final box = await Hive.openBox<dynamic>('exit_rush');
   final app = Get.put(AppController(box));
-  final sound = SoundService(enabled: () => app.sound.value);
+  final sound = SoundService(
+    enabled: () => app.sound.value,
+    volume: () => app.soundVolume.value,
+  );
   runApp(ExitRushApp(app: app, sound: sound));
 }

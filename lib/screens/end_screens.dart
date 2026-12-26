@@ -10,7 +10,8 @@ import 'game_screen.dart';
 
 /// Pause, level-complete and game-over screens.
 
-Widget _panel({required Widget child}) {
+Widget _panel(BuildContext context, {required Widget child}) {
+  final p = paletteOf(context);
   return Center(
     child: SingleChildScrollView(
       padding: const EdgeInsets.symmetric(horizontal: 28, vertical: 24),
@@ -19,9 +20,9 @@ Widget _panel({required Widget child}) {
         child: Container(
           padding: const EdgeInsets.fromLTRB(24, 28, 24, 24),
           decoration: BoxDecoration(
-            color: kSurface,
+            color: p.surface,
             borderRadius: BorderRadius.circular(12),
-            border: Border.all(color: kAccent, width: 1),
+            border: Border.all(color: p.accent, width: 1),
           ),
           child: child,
         ),
@@ -30,8 +31,8 @@ Widget _panel({required Widget child}) {
   );
 }
 
-Widget _mascotRow() {
-  return const Icon(Icons.arrow_forward, color: kAccent, size: 36);
+Widget _mascotRow(BuildContext context) {
+  return Icon(Icons.arrow_forward, color: paletteOf(context).accent, size: 36);
 }
 
 /// Navigate to a fresh attempt of [levelNumber] from the end
@@ -63,23 +64,25 @@ class PauseScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final p = paletteOf(context);
     return Scaffold(
       body: AppBackground(
         child: Obx(() {
           final s = app.strings;
           app.bangla.value;
           return _panel(
+            context,
             child: Column(
               mainAxisSize: MainAxisSize.min,
               children: [
-                _mascotRow(),
+                _mascotRow(context),
                 const SizedBox(height: 16),
                 FittedBox(
                   fit: BoxFit.scaleDown,
                   child: Text(
                     s.paused,
-                    style: const TextStyle(
-                      color: Colors.white,
+                    style: TextStyle(
+                      color: p.text,
                       fontSize: 26,
                       fontWeight: FontWeight.w700,
                     ),
@@ -98,7 +101,6 @@ class PauseScreen extends StatelessWidget {
                   key: const ValueKey('pause-restart'),
                   label: s.restart,
                   icon: Icons.refresh,
-                  color: const Color(0xFF6FA287),
                   onPressed: () => Navigator.of(context).pop('restart'),
                 ),
                 const SizedBox(height: 12),
@@ -106,7 +108,6 @@ class PauseScreen extends StatelessWidget {
                   key: const ValueKey('pause-home'),
                   label: s.home,
                   icon: Icons.home,
-                  color: const Color(0xFFD9B45B),
                   onPressed: () => Navigator.of(context).pop('home'),
                 ),
               ],
@@ -132,6 +133,8 @@ class CompleteScreen extends StatelessWidget {
     required this.bestTimeMs,
     required this.isNewBest,
     required this.sound,
+    this.coinsEarned = 0,
+    this.coinBalance = 0,
   });
 
   final AppController app;
@@ -145,27 +148,31 @@ class CompleteScreen extends StatelessWidget {
   final int completionTimeMs;
   final int? bestTimeMs;
   final bool isNewBest;
+  final int coinsEarned;
+  final int coinBalance;
 
   @override
   Widget build(BuildContext context) {
+    final p = paletteOf(context);
     return Scaffold(
       body: AppBackground(
         child: Obx(() {
           final s = app.strings;
           app.bangla.value;
           return _panel(
+            context,
             child: Column(
               mainAxisSize: MainAxisSize.min,
               children: [
-                _mascotRow(),
+                _mascotRow(context),
                 const SizedBox(height: 16),
                 FittedBox(
                   fit: BoxFit.scaleDown,
                   child: Text(
                     s.levelComplete,
                     textAlign: TextAlign.center,
-                    style: const TextStyle(
-                      color: Colors.white,
+                    style: TextStyle(
+                      color: p.text,
                       fontSize: 26,
                       fontWeight: FontWeight.w700,
                     ),
@@ -174,10 +181,7 @@ class CompleteScreen extends StatelessWidget {
                 const SizedBox(height: 6),
                 Text(
                   '${s.level} $levelNumber',
-                  style: const TextStyle(
-                    color: Color(0xFFA8ADB3),
-                    fontSize: 15,
-                  ),
+                  style: TextStyle(color: p.muted, fontSize: 15),
                 ),
                 const SizedBox(height: 14),
                 Row(
@@ -187,9 +191,7 @@ class CompleteScreen extends StatelessWidget {
                       Icon(
                         Icons.star,
                         size: 44,
-                        color: i < stars
-                            ? const Color(0xFFD9B45B)
-                            : const Color(0xFF343B40),
+                        color: i < stars ? p.gold : p.border,
                       ),
                   ],
                 ),
@@ -198,7 +200,7 @@ class CompleteScreen extends StatelessWidget {
                   fit: BoxFit.scaleDown,
                   child: Text(
                     '${s.arrows}: $arrowsCleared/$totalArrows',
-                    style: const TextStyle(color: Colors.white, fontSize: 16),
+                    style: TextStyle(color: p.text, fontSize: 16),
                   ),
                 ),
                 const SizedBox(height: 6),
@@ -207,17 +209,13 @@ class CompleteScreen extends StatelessWidget {
                   child: Row(
                     mainAxisAlignment: MainAxisAlignment.center,
                     children: [
-                      const Icon(
-                        Icons.timer_outlined,
-                        color: kAccent,
-                        size: 20,
-                      ),
+                      Icon(Icons.timer_outlined, color: p.accent, size: 20),
                       const SizedBox(width: 6),
                       Text(
                         '${s.time}: ${formatElapsedMs(completionTimeMs)}',
                         key: const ValueKey('complete-time'),
-                        style: const TextStyle(
-                          color: Colors.white,
+                        style: TextStyle(
+                          color: p.text,
                           fontSize: 16,
                           fontWeight: FontWeight.w700,
                         ),
@@ -232,10 +230,7 @@ class CompleteScreen extends StatelessWidget {
                     child: Text(
                       '${s.bestTime}: ${formatElapsedMs(bestTimeMs!)}',
                       key: const ValueKey('complete-best-time'),
-                      style: const TextStyle(
-                        color: Color(0xFFA8ADB3),
-                        fontSize: 15,
-                      ),
+                      style: TextStyle(color: p.muted, fontSize: 15),
                     ),
                   ),
                 ],
@@ -246,8 +241,8 @@ class CompleteScreen extends StatelessWidget {
                     child: Text(
                       s.newBestTime,
                       key: const ValueKey('complete-new-best'),
-                      style: const TextStyle(
-                        color: Color(0xFFD9B45B),
+                      style: TextStyle(
+                        color: p.gold,
                         fontSize: 16,
                         fontWeight: FontWeight.w700,
                       ),
@@ -261,30 +256,48 @@ class CompleteScreen extends StatelessWidget {
                     child: Row(
                       mainAxisAlignment: MainAxisAlignment.center,
                       children: [
-                        const Icon(
-                          Icons.workspace_premium,
-                          color: Color(0xFFD9B45B),
-                          size: 20,
-                        ),
+                        Icon(Icons.workspace_premium, color: p.gold, size: 20),
                         const SizedBox(width: 6),
                         Text(
                           '${s.crownBonus}: +$crownBonus',
-                          style: const TextStyle(
-                            color: Colors.white,
-                            fontSize: 16,
-                          ),
+                          style: TextStyle(color: p.text, fontSize: 16),
                         ),
                       ],
                     ),
                   ),
                 ],
+                const SizedBox(height: 10),
+                FittedBox(
+                  fit: BoxFit.scaleDown,
+                  child: Row(
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    children: [
+                      Icon(Icons.monetization_on, color: p.gold, size: 22),
+                      const SizedBox(width: 6),
+                      Text(
+                        '${s.coinsEarned}: +$coinsEarned',
+                        key: const ValueKey('complete-coins'),
+                        style: TextStyle(
+                          color: p.text,
+                          fontSize: 16,
+                          fontWeight: FontWeight.w700,
+                        ),
+                      ),
+                      const SizedBox(width: 12),
+                      Text(
+                        '${s.coins}: $coinBalance',
+                        style: TextStyle(color: p.muted, fontSize: 15),
+                      ),
+                    ],
+                  ),
+                ),
                 if (finishedAll) ...[
                   const SizedBox(height: 12),
                   Text(
                     s.allLevelsDone,
                     textAlign: TextAlign.center,
-                    style: const TextStyle(
-                      color: kAccent,
+                    style: TextStyle(
+                      color: p.accent,
                       fontSize: 15,
                       fontWeight: FontWeight.w700,
                     ),
@@ -310,7 +323,6 @@ class CompleteScreen extends StatelessWidget {
                   key: const ValueKey('complete-replay'),
                   label: s.replay,
                   icon: Icons.refresh,
-                  color: const Color(0xFF6FA287),
                   onPressed: () => _openLevel(
                     context,
                     app: app,
@@ -323,7 +335,6 @@ class CompleteScreen extends StatelessWidget {
                   key: const ValueKey('complete-home'),
                   label: s.home,
                   icon: Icons.home,
-                  color: const Color(0xFFD9B45B),
                   onPressed: () => _goHome(context),
                 ),
               ],
@@ -355,16 +366,18 @@ class GameOverScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final p = paletteOf(context);
     return Scaffold(
       body: AppBackground(
         child: Obx(() {
           final s = app.strings;
           app.bangla.value;
           return _panel(
+            context,
             child: Column(
               mainAxisSize: MainAxisSize.min,
               children: [
-                _mascotRow(),
+                _mascotRow(context),
                 const SizedBox(height: 16),
                 FittedBox(
                   fit: BoxFit.scaleDown,
@@ -372,7 +385,6 @@ class GameOverScreen extends StatelessWidget {
                     s.gameOver,
                     textAlign: TextAlign.center,
                     style: const TextStyle(
-                      color: kHeartRed,
                       fontSize: 28,
                       fontWeight: FontWeight.w700,
                     ),
@@ -382,10 +394,7 @@ class GameOverScreen extends StatelessWidget {
                 Text(
                   s.gameOverBody,
                   textAlign: TextAlign.center,
-                  style: const TextStyle(
-                    color: Color(0xFFA8ADB3),
-                    fontSize: 15,
-                  ),
+                  style: TextStyle(color: p.muted, fontSize: 15),
                 ),
                 const SizedBox(height: 14),
                 Row(
@@ -393,11 +402,7 @@ class GameOverScreen extends StatelessWidget {
                   children: [
                     for (var i = 0; i < 3; i++) ...[
                       if (i > 0) const SizedBox(width: 6),
-                      const Icon(
-                        Icons.favorite_border,
-                        size: 26,
-                        color: Color(0xFF6B7178),
-                      ),
+                      Icon(Icons.favorite_border, size: 26, color: p.faint),
                     ],
                   ],
                 ),
@@ -408,7 +413,7 @@ class GameOverScreen extends StatelessWidget {
                     '${s.level} $levelNumber • ${s.arrows}: '
                     '$arrowsCleared/$totalArrows • ${s.time}: '
                     '${formatElapsedMs(elapsedTimeMs)}',
-                    style: const TextStyle(color: Colors.white, fontSize: 16),
+                    style: TextStyle(color: p.text, fontSize: 16),
                   ),
                 ),
                 const SizedBox(height: 24),
@@ -429,7 +434,6 @@ class GameOverScreen extends StatelessWidget {
                   key: const ValueKey('gameover-home'),
                   label: s.home,
                   icon: Icons.home,
-                  color: const Color(0xFFD9B45B),
                   onPressed: () => _goHome(context),
                 ),
               ],

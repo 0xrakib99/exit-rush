@@ -197,14 +197,14 @@ void main() {
     _app.unlockedLevel.value = 5;
     await tapKey(tester, 'home-settings');
     expect(find.text('Settings'), findsOneWidget);
-    expect(find.text('Sound'), findsOneWidget);
+    expect(find.text('Sound effects'), findsWidgets);
     await tester.tap(find.byType(Switch).first);
     await tester.pump();
     expect(_app.sound.value, isFalse);
     await tester.tap(find.byType(Switch).first);
     await tester.pump();
     expect(_app.sound.value, isTrue);
-    await tester.tap(find.byType(Switch).last);
+    await tester.tap(find.byType(Switch).at(1));
     await tester.pump();
     expect(_app.vibration.value, isFalse);
     await flush(tester);
