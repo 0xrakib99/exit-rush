@@ -1,9 +1,11 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/scheduler.dart';
 import 'package:get/get.dart';
 
 import '../controllers/app_controller.dart';
 import '../controllers/game_controller.dart';
 import '../controllers/game_session.dart';
+import '../core/time_format.dart';
 import '../models/level_data.dart';
 import '../services/sound_service.dart';
 import '../widgets/maze_board.dart';
@@ -30,12 +32,21 @@ class GameScreen extends StatefulWidget {
   State<GameScreen> createState() => _GameScreenState();
 }
 
-class _GameScreenState extends State<GameScreen> with TickerProviderStateMixin {
+class _GameScreenState extends State<GameScreen>
+    with TickerProviderStateMixin, WidgetsBindingObserver {
   late final GameController _game;
   late final AnimationController _exitAnim;
   late final AnimationController _shakeAnim;
+  late final Ticker _clockTicker;
   String? _message;
   bool _navigated = false;
+
+  /// True while the pause screen is open (timer already paused).
+  bool _inPauseScreen = false;
+
+  /// True when WE paused the timer because the app went to the
+  /// background, so it should resume when the app returns.
+  bool _pausedByBackground = false;
 
   LevelSpec get _spec => kLevels[widget.levelNumber - 1];
   GameSession get _session => _game.session;
@@ -43,7 +54,11 @@ class _GameScreenState extends State<GameScreen> with TickerProviderStateMixin {
   @override
   void initState() {
     super.initState();
+    WidgetsBinding.instance.addObserver(this);
     _game = GameController(spec: _spec, app: widget.app, sound: widget.sound);
+    // Refresh the mm:ss pill; the elapsed value itself comes from
+    // the segment-based LevelTimer, so background time never counts.
+    _clockTicker = createTicker((_) => _game.syncElapsed())..start();
     _exitAnim =
         AnimationController(
           vsync: this,
@@ -61,7 +76,28 @@ class _GameScreenState extends State<GameScreen> with TickerProviderStateMixin {
   }
 
   @override
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    if (state == AppLifecycleState.resumed) {
+      if (_pausedByBackground && !_inPauseScreen && !_navigated) {
+        _game.resumeTimer();
+      }
+      _pausedByBackground = false;
+    } else if (state == AppLifecycleState.paused ||
+        state == AppLifecycleState.inactive ||
+        state == AppLifecycleState.hidden) {
+      if (_game.timer.isRunning) {
+        _game.pauseTimer();
+        _pausedByBackground = true;
+      }
+    }
+  }
+
+  @override
   void dispose() {
+    WidgetsBinding.instance.removeObserver(this);
+    _clockTicker.dispose();
+    _game.stopTimer();
     _exitAnim.dispose();
     _shakeAnim.dispose();
     super.dispose();
@@ -85,9 +121,11 @@ class _GameScreenState extends State<GameScreen> with TickerProviderStateMixin {
     if (_session.status != GameStatus.won || _navigated || !mounted) return;
     _navigated = true;
     widget.sound.play(GameSound.win);
-    final finishedAll = await widget.app.recordWin(
+    final completionMs = _game.timer.elapsedMs;
+    final result = await widget.app.recordWin(
       levelNumber: widget.levelNumber,
       earnedStars: _session.stars,
+      elapsedMs: completionMs,
     );
     if (!mounted) return;
     // CompleteScreen navigates with its own live context (v4 fix:
@@ -102,7 +140,10 @@ class _GameScreenState extends State<GameScreen> with TickerProviderStateMixin {
           arrowsCleared: _session.arrowsCleared,
           totalArrows: _session.totalArrows,
           crownBonus: _session.crownBonus,
-          finishedAll: finishedAll,
+          finishedAll: result.finishedAll,
+          completionTimeMs: completionMs,
+          bestTimeMs: result.bestTimeMs,
+          isNewBest: result.isNewBest,
         ),
       ),
     );
@@ -121,6 +162,7 @@ class _GameScreenState extends State<GameScreen> with TickerProviderStateMixin {
           levelNumber: widget.levelNumber,
           arrowsCleared: _session.arrowsCleared,
           totalArrows: _session.totalArrows,
+          elapsedTimeMs: _game.timer.elapsedMs,
         ),
       ),
     );
@@ -135,14 +177,25 @@ class _GameScreenState extends State<GameScreen> with TickerProviderStateMixin {
 
   Future<void> _pause() async {
     if (_game.isAnimating) return;
+    _game.pauseTimer();
+    _inPauseScreen = true;
     final action = await Navigator.of(context).push<String>(
       MaterialPageRoute<String>(builder: (_) => PauseScreen(app: widget.app)),
     );
+    _inPauseScreen = false;
     if (!mounted) return;
     if (action == 'restart') {
       _restart();
     } else if (action == 'home') {
       Navigator.of(context).popUntil((route) => route.isFirst);
+    } else {
+      // Resume (or back button): the clock runs again, unless the
+      // app is currently backgrounded.
+      if (WidgetsBinding.instance.lifecycleState == AppLifecycleState.resumed) {
+        _game.resumeTimer();
+      } else {
+        _pausedByBackground = true;
+      }
     }
   }
 
@@ -343,6 +396,36 @@ class _GameScreenState extends State<GameScreen> with TickerProviderStateMixin {
     );
   }
 
+  Widget _timerPill() {
+    return Container(
+      key: const ValueKey('game-timer'),
+      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 7),
+      decoration: BoxDecoration(
+        color: kSurface,
+        borderRadius: BorderRadius.circular(10),
+        border: Border.all(color: kBorder),
+      ),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          const Icon(Icons.timer_outlined, color: kAccent, size: 19),
+          const SizedBox(width: 6),
+          Obx(
+            () => Text(
+              formatElapsed(Duration(seconds: _game.elapsedSeconds.value)),
+              style: const TextStyle(
+                color: Colors.white,
+                fontSize: 14,
+                fontWeight: FontWeight.w700,
+                fontFeatures: [FontFeature.tabularFigures()],
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
   Widget _goalTitle() {
     final s = widget.app.strings;
     return FittedBox(
@@ -457,7 +540,14 @@ class _GameScreenState extends State<GameScreen> with TickerProviderStateMixin {
                   children: [
                     _header(),
                     const SizedBox(height: 12),
-                    _streakPill(),
+                    Row(
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      children: [
+                        Flexible(child: _streakPill()),
+                        const SizedBox(width: 8),
+                        _timerPill(),
+                      ],
+                    ),
                     const SizedBox(height: 20),
                     _goalTitle(),
                     const SizedBox(height: 10),

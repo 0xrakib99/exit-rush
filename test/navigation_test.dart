@@ -143,6 +143,10 @@ void main() {
   ) async {
     await pumpApp(tester);
 
+    // No arrow icon above the EXIT RUSH title on Home (v7).
+    expect(find.text('EXIT RUSH'), findsOneWidget);
+    expect(find.byIcon(Icons.arrow_forward), findsNothing);
+
     // Exactly one settings entry, at the top-right corner.
     expect(find.byIcon(Icons.settings), findsOneWidget);
     expect(find.text('Settings'), findsNothing);
@@ -283,7 +287,7 @@ void main() {
     await tapKey(tester, 'gameover-retry');
     expect(find.text('LEVEL'), findsOneWidget);
     expect(find.byIcon(Icons.favorite), findsNWidgets(3));
-    expect(find.textContaining('Clear arrows • 0/25'), findsOneWidget);
+    expect(find.textContaining('Clear arrows • 0/50'), findsOneWidget);
 
     await die(tester);
     await tapKey(tester, 'gameover-home');
@@ -299,12 +303,12 @@ void main() {
     await pumpApp(tester);
     await openPlay(tester);
     await winLevel1(tester);
-    expect(find.text('Arrows: 25/25'), findsOneWidget);
+    expect(find.text('Arrows: 50/50'), findsOneWidget);
 
     await tapKey(tester, 'complete-next');
     expect(find.text('LEVEL'), findsOneWidget);
     expect(find.text('2'), findsOneWidget);
-    expect(find.textContaining('Clear arrows • 0/25'), findsOneWidget);
+    expect(find.textContaining('Clear arrows • 0/50'), findsOneWidget);
     expect(tester.takeException(), isNull);
   });
 
@@ -315,7 +319,7 @@ void main() {
 
     await tapKey(tester, 'complete-replay');
     expect(find.text('LEVEL'), findsOneWidget);
-    expect(find.textContaining('Clear arrows • 0/25'), findsOneWidget);
+    expect(find.textContaining('Clear arrows • 0/50'), findsOneWidget);
 
     await winLevel1(tester);
     await tapKey(tester, 'complete-home');

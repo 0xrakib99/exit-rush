@@ -5,13 +5,16 @@ import '../models/level_data.dart';
 import '../services/sound_service.dart';
 import 'app_controller.dart';
 import 'game_session.dart';
+import 'level_timer.dart';
 
 /// GetX controller for one level attempt: wraps the pure
 /// [GameSession], mirrors its state reactively, and plays
 /// sounds / haptics. Animation and navigation stay in the screen.
 class GameController extends GetxController {
   GameController({required this.spec, required this.app, required this.sound})
-    : session = GameSession(spec);
+    : session = GameSession(spec) {
+    timer.start();
+  }
 
   final LevelSpec spec;
   final AppController app;
@@ -20,6 +23,33 @@ class GameController extends GetxController {
 
   /// Bumped after every state change so Obx board/header rebuild.
   final revision = 0.obs;
+
+  /// Elapsed level time; paused on pause/background, stopped on
+  /// win/game over, reset on restart.
+  final timer = LevelTimer();
+
+  /// Whole elapsed seconds, refreshed by the screen's ticker so
+  /// only the timer pill rebuilds once a second.
+  final elapsedSeconds = 0.obs;
+
+  void syncElapsed() {
+    final seconds = timer.elapsed.inSeconds;
+    if (seconds != elapsedSeconds.value) elapsedSeconds.value = seconds;
+  }
+
+  void pauseTimer() {
+    timer.pause();
+    syncElapsed();
+  }
+
+  void resumeTimer() => timer.resume();
+
+  /// Stop the clock for good and return the final time.
+  Duration stopTimer() {
+    final result = timer.stop();
+    syncElapsed();
+    return result;
+  }
 
   /// Arrow currently flying out (already removed from the model).
   final exitingArrow = Rxn<ArrowPath>();
@@ -57,6 +87,9 @@ class GameController extends GetxController {
       case TapResult.ignored:
         break;
     }
+    // The clock stops the moment the level is won or lost, so
+    // the exit/shake animation time is not counted.
+    if (session.status != GameStatus.playing) stopTimer();
     revision.value++;
     return result;
   }
@@ -84,6 +117,8 @@ class GameController extends GetxController {
 
   void restart() {
     session.reset();
+    timer.reset();
+    elapsedSeconds.value = 0;
     exitingArrow.value = null;
     shakingId.value = -1;
     revision.value++;

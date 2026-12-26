@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 
 import '../controllers/app_controller.dart';
+import '../core/time_format.dart';
 import '../models/level_data.dart';
 import '../services/sound_service.dart';
 import '../widgets/app_ui.dart';
@@ -58,6 +59,7 @@ class _LevelsScreenState extends State<LevelsScreen> {
           widget.app.bangla.value;
           widget.app.unlockedLevel.value;
           widget.app.stars.length;
+          widget.app.bestTimesMs.length;
           final levels = kLevels.where((l) => l.difficulty == _filter).toList();
           return Column(
             children: [
@@ -120,6 +122,7 @@ class _LevelsScreenState extends State<LevelsScreen> {
                     final level = levels[index];
                     final unlocked = widget.app.isUnlocked(level.number);
                     final stars = widget.app.stars[level.number] ?? 0;
+                    final bestMs = widget.app.bestTimeMs(level.number);
                     final isCurrent = level.number == widget.app.nextPlayLevel;
                     return Material(
                       color: unlocked ? kSurface : const Color(0xFF191D20),
@@ -169,14 +172,21 @@ class _LevelsScreenState extends State<LevelsScreen> {
                                   size: 17,
                                 ),
                               const SizedBox(height: 1),
-                              Text(
-                                unlocked
-                                    ? '${s.level} ${level.number}'
-                                    : s.locked,
-                                style: const TextStyle(
-                                  color: Color(0xFFA8ADB3),
-                                  fontSize: 9,
-                                  height: 1.0,
+                              FittedBox(
+                                fit: BoxFit.scaleDown,
+                                child: Text(
+                                  !unlocked
+                                      ? s.locked
+                                      : bestMs != null
+                                      ? '${s.bestTime} '
+                                            '${formatElapsedMs(bestMs)}'
+                                      : '${s.level} ${level.number}',
+                                  maxLines: 1,
+                                  style: const TextStyle(
+                                    color: Color(0xFFA8ADB3),
+                                    fontSize: 9,
+                                    height: 1.0,
+                                  ),
                                 ),
                               ),
                               const SizedBox(height: 2),

@@ -22,8 +22,8 @@ class AppStrings {
   String get resetProgress => bangla ? 'অগ্রগতি মুছে ফেলো' : 'Reset Progress';
   String get resetConfirmTitle => bangla ? 'অগ্রগতি মুছবে?' : 'Reset progress?';
   String get resetConfirmBody => bangla
-      ? 'সব লেভেল আবার লক হয়ে যাবে এবং তারা মুছে যাবে।'
-      : 'All levels will lock again and stars will be cleared.';
+      ? 'সব লেভেল আবার লক হয়ে যাবে, তারা আর সেরা সময় মুছে যাবে।'
+      : 'All levels will lock again; stars and best times will be cleared.';
   String get cancel => bangla ? 'বাতিল' : 'Cancel';
   String get reset => bangla ? 'মুছে ফেলো' : 'Reset';
   String get level => bangla ? 'লেভেল' : 'Level';
@@ -45,6 +45,9 @@ class AppStrings {
   String get arrows => bangla ? 'তীর' : 'Arrows';
   String get clearArrows => bangla ? 'তীর বের করো' : 'Clear arrows';
   String get crownBonus => bangla ? 'মুকুট বোনাস' : 'Crown bonus';
+  String get time => bangla ? 'সময়' : 'Time';
+  String get bestTime => bangla ? 'সেরা সময়' : 'Best time';
+  String get newBestTime => bangla ? 'নতুন সেরা সময়!' : 'New best time!';
   String get hint => bangla ? 'ইঙ্গিত' : 'Hint';
   String get noHintsLeft => bangla ? 'ইঙ্গিত শেষ!' : 'No hints left!';
   String get blocked =>
@@ -81,6 +84,7 @@ class AppStrings {
           'ভুল না করে টানা তীর বের করলে streak বাড়বে; টানা ৫টা হলেই +৩ মুকুট বোনাস!',
           'আটকে গেলে ইঙ্গিত (Hint) বোতাম চাপো — একটা মুক্ত তীর দেখিয়ে দেবে। প্রতি লেভেলে ৩টা ইঙ্গিত।',
           'সহজ, মাঝারি আর কঠিন — প্রতিটায় ১০০টা করে মোট ৩০০টা লেভেল। লেভেল শেষ করলে পরেরটা খুলবে।',
+          'খেলার সময় উপরে ঘড়ি চলবে। প্রতিটা লেভেলের সেরা সময় সেভ থাকে — নিজের রেকর্ড ভাঙার চেষ্টা করো!',
         ]
       : const [
           'Tap an arrow. It moves out in the direction its arrowhead points.',
@@ -89,5 +93,6 @@ class AppStrings {
           'Clear arrows without a mistake to build a streak; 5 in a row earns the +3 crown bonus!',
           'Stuck? Tap Hint and a free arrow will be marked. You get 3 hints per level.',
           '300 levels: 100 Easy, 100 Medium and 100 Hard. Finishing a level unlocks the next one.',
+          'A timer runs while you play. Your best time for each level is saved — try to beat your own record!',
         ];
 }

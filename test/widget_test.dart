@@ -78,7 +78,7 @@ void main() {
     // Settings is only the top-right gear, no duplicate button.
     expect(find.byIcon(Icons.settings), findsOneWidget);
     expect(find.text('Settings'), findsNothing);
-    expect(find.textContaining('v1.0.0+6'), findsOneWidget);
+    expect(find.textContaining('v1.0.0+7'), findsOneWidget);
     expect(tester.takeException(), isNull);
   });
 
@@ -126,7 +126,7 @@ void main() {
     await tester.pump(const Duration(milliseconds: 700));
     expect(find.text('Sound'), findsOneWidget);
     expect(find.text('Vibration'), findsOneWidget);
-    expect(find.textContaining('v1.0.0+6'), findsOneWidget);
+    expect(find.textContaining('v1.0.0+7'), findsOneWidget);
 
     await tester.tap(find.text('বাংলা'));
     await tester.pump();
@@ -186,7 +186,7 @@ void main() {
     expect(find.text('0%'), findsOneWidget);
     expect(find.byIcon(Icons.local_fire_department), findsOneWidget);
     expect(find.text('Tap a free arrow!'), findsOneWidget);
-    expect(find.textContaining('Clear arrows • 0/25 (+3'), findsOneWidget);
+    expect(find.textContaining('Clear arrows • 0/50 (+3'), findsOneWidget);
     expect(find.byIcon(Icons.workspace_premium), findsOneWidget);
     expect(find.textContaining('Hint • 3'), findsOneWidget);
     expect(tester.takeException(), isNull);
@@ -196,8 +196,8 @@ void main() {
     final free = arrows.firstWhere((a) => isClear(kLevels.first, a, arrows));
     await tapBoardCell(tester, free.head);
     await tester.pump(const Duration(milliseconds: 700));
-    expect(find.textContaining('Clear arrows • 1/25'), findsOneWidget);
-    expect(find.text('4%'), findsOneWidget);
+    expect(find.textContaining('Clear arrows • 1/50'), findsOneWidget);
+    expect(find.text('2%'), findsOneWidget);
     expect(find.byIcon(Icons.favorite), findsNWidgets(3));
     expect(tester.takeException(), isNull);
 
@@ -220,7 +220,7 @@ void main() {
     expect(find.byIcon(Icons.favorite), findsNWidgets(2));
     expect(find.byIcon(Icons.favorite_border), findsOneWidget);
     expect(find.textContaining('Blocked!'), findsOneWidget);
-    expect(find.textContaining('Clear arrows • 0/25'), findsOneWidget);
+    expect(find.textContaining('Clear arrows • 0/50'), findsOneWidget);
 
     await tester.tap(find.textContaining('Hint • 3'));
     await tester.pump();
@@ -243,7 +243,7 @@ void main() {
     expect(find.text('লেভেল'), findsWidgets);
     expect(find.byIcon(Icons.favorite), findsNWidgets(3));
     expect(find.text('0%'), findsOneWidget);
-    expect(find.textContaining('তীর বের করো • 0/25 (+3'), findsOneWidget);
+    expect(find.textContaining('তীর বের করো • 0/50 (+3'), findsOneWidget);
     expect(find.textContaining('ইঙ্গিত • 3'), findsOneWidget);
     expect(tester.takeException(), isNull);
     await tester.pumpWidget(const SizedBox.shrink());
@@ -275,6 +275,9 @@ void main() {
           totalArrows: 25,
           crownBonus: 3,
           finishedAll: false,
+          completionTimeMs: 75400,
+          bestTimeMs: 75400,
+          isNewBest: true,
         ),
       ),
     );
@@ -282,6 +285,9 @@ void main() {
     expect(find.text('Level Complete!'), findsOneWidget);
     expect(find.text('Arrows: 25/25'), findsOneWidget);
     expect(find.text('Crown bonus: +3'), findsOneWidget);
+    expect(find.text('Time: 01:15'), findsOneWidget);
+    expect(find.text('Best time: 01:15'), findsOneWidget);
+    expect(find.text('New best time!'), findsOneWidget);
     expect(find.text('Next Level'), findsOneWidget);
     expect(tester.takeException(), isNull);
 
@@ -293,6 +299,7 @@ void main() {
           levelNumber: 1,
           arrowsCleared: 5,
           totalArrows: 25,
+          elapsedTimeMs: 42000,
         ),
       ),
     );

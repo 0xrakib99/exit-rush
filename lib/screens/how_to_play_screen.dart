@@ -15,6 +15,7 @@ class HowToPlayScreen extends StatelessWidget {
     Icons.local_fire_department,
     Icons.lightbulb_outline,
     Icons.grid_view,
+    Icons.timer_outlined,
   ];
 
   @override

@@ -40,12 +40,6 @@ class HomeScreen extends StatelessWidget {
                     return Column(
                       mainAxisSize: MainAxisSize.min,
                       children: [
-                        const Icon(
-                          Icons.arrow_forward,
-                          color: kAccent,
-                          size: 40,
-                        ),
-                        const SizedBox(height: 18),
                         const FittedBox(
                           fit: BoxFit.scaleDown,
                           child: Text(
@@ -134,7 +128,7 @@ class HomeScreen extends StatelessWidget {
                         ),
                         const SizedBox(height: 24),
                         Text(
-                          '${s.version} v1.0.0+6',
+                          '${s.version} v1.0.0+7',
                           style: const TextStyle(
                             color: Color(0xFF9AA0A6),
                             fontSize: 13,

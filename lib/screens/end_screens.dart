@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 
 import '../controllers/app_controller.dart';
+import '../core/time_format.dart';
 import '../models/level_data.dart';
 import '../services/sound_service.dart';
 import '../widgets/app_ui.dart';
@@ -127,6 +128,9 @@ class CompleteScreen extends StatelessWidget {
     required this.totalArrows,
     required this.crownBonus,
     required this.finishedAll,
+    required this.completionTimeMs,
+    required this.bestTimeMs,
+    required this.isNewBest,
     required this.sound,
   });
 
@@ -138,6 +142,9 @@ class CompleteScreen extends StatelessWidget {
   final int totalArrows;
   final int crownBonus;
   final bool finishedAll;
+  final int completionTimeMs;
+  final int? bestTimeMs;
+  final bool isNewBest;
 
   @override
   Widget build(BuildContext context) {
@@ -194,6 +201,59 @@ class CompleteScreen extends StatelessWidget {
                     style: const TextStyle(color: Colors.white, fontSize: 16),
                   ),
                 ),
+                const SizedBox(height: 6),
+                FittedBox(
+                  fit: BoxFit.scaleDown,
+                  child: Row(
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    children: [
+                      const Icon(
+                        Icons.timer_outlined,
+                        color: kAccent,
+                        size: 20,
+                      ),
+                      const SizedBox(width: 6),
+                      Text(
+                        '${s.time}: ${formatElapsedMs(completionTimeMs)}',
+                        key: const ValueKey('complete-time'),
+                        style: const TextStyle(
+                          color: Colors.white,
+                          fontSize: 16,
+                          fontWeight: FontWeight.w700,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+                if (bestTimeMs != null) ...[
+                  const SizedBox(height: 4),
+                  FittedBox(
+                    fit: BoxFit.scaleDown,
+                    child: Text(
+                      '${s.bestTime}: ${formatElapsedMs(bestTimeMs!)}',
+                      key: const ValueKey('complete-best-time'),
+                      style: const TextStyle(
+                        color: Color(0xFFA8ADB3),
+                        fontSize: 15,
+                      ),
+                    ),
+                  ),
+                ],
+                if (isNewBest) ...[
+                  const SizedBox(height: 6),
+                  FittedBox(
+                    fit: BoxFit.scaleDown,
+                    child: Text(
+                      s.newBestTime,
+                      key: const ValueKey('complete-new-best'),
+                      style: const TextStyle(
+                        color: Color(0xFFD9B45B),
+                        fontSize: 16,
+                        fontWeight: FontWeight.w700,
+                      ),
+                    ),
+                  ),
+                ],
                 if (crownBonus > 0) ...[
                   const SizedBox(height: 6),
                   FittedBox(
@@ -282,6 +342,7 @@ class GameOverScreen extends StatelessWidget {
     required this.levelNumber,
     required this.arrowsCleared,
     required this.totalArrows,
+    required this.elapsedTimeMs,
     required this.sound,
   });
 
@@ -290,6 +351,7 @@ class GameOverScreen extends StatelessWidget {
   final int levelNumber;
   final int arrowsCleared;
   final int totalArrows;
+  final int elapsedTimeMs;
 
   @override
   Widget build(BuildContext context) {
@@ -344,7 +406,8 @@ class GameOverScreen extends StatelessWidget {
                   fit: BoxFit.scaleDown,
                   child: Text(
                     '${s.level} $levelNumber • ${s.arrows}: '
-                    '$arrowsCleared/$totalArrows',
+                    '$arrowsCleared/$totalArrows • ${s.time}: '
+                    '${formatElapsedMs(elapsedTimeMs)}',
                     style: const TextStyle(color: Colors.white, fontSize: 16),
                   ),
                 ),

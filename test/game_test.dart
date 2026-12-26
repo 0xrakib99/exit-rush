@@ -28,17 +28,25 @@ void main() {
         expect(kLevels[i].number, i + 1);
         expect(kLevels[i].difficulty, Difficulty.values[i ~/ 100]);
       }
-      // v6: more arrows per level than v5 (18/24/30), bigger board.
-      expect(kLevels.first.arrowCount, 25);
-      expect(kLevels.first.cols, 10);
-      expect(kLevels.first.rows, 13);
-      expect(kLevels[99].arrowCount, 29);
-      expect(kLevels[100].arrowCount, 33);
-      expect(kLevels[199].arrowCount, 37);
-      expect(kLevels[200].arrowCount, 41);
-      expect(kLevels[299].arrowCount, 45);
-      expect(kLevels[299].cols, 12);
-      expect(kLevels[299].rows, 15);
+      // v7: minimum 50 arrows in every level, all bands; the
+      // board grew so tap targets stay usable.
+      for (final level in kLevels) {
+        expect(
+          level.arrowCount,
+          greaterThanOrEqualTo(50),
+          reason: 'level ${level.number} must have 50+ arrows',
+        );
+      }
+      expect(kLevels.first.arrowCount, 50);
+      expect(kLevels.first.cols, 14);
+      expect(kLevels.first.rows, 18);
+      expect(kLevels[99].arrowCount, 54);
+      expect(kLevels[100].arrowCount, 58);
+      expect(kLevels[199].arrowCount, 62);
+      expect(kLevels[200].arrowCount, 66);
+      expect(kLevels[299].arrowCount, 70);
+      expect(kLevels[299].cols, 16);
+      expect(kLevels[299].rows, 20);
     });
 
     for (final level in kLevels) {

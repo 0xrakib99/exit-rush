@@ -16,6 +16,10 @@ class AppController extends GetxController {
     stars.assignAll(
       rawStars.map((k, v) => MapEntry(int.parse(k.toString()), v as int)),
     );
+    final rawBest = _box.get(_kBestTimes, defaultValue: const {}) as Map;
+    bestTimesMs.assignAll(
+      rawBest.map((k, v) => MapEntry(int.parse(k.toString()), v as int)),
+    );
   }
 
   final Box<dynamic> _box;
@@ -25,6 +29,7 @@ class AppController extends GetxController {
   static const _kBangla = 'bangla';
   static const _kUnlocked = 'unlocked_level';
   static const _kStars = 'stars';
+  static const _kBestTimes = 'best_times_ms';
 
   final sound = true.obs;
   final vibration = true.obs;
@@ -33,6 +38,11 @@ class AppController extends GetxController {
   /// Highest level number the player may open (1-based).
   final unlockedLevel = 1.obs;
   final stars = <int, int>{}.obs;
+
+  /// Fastest completion time per level, in milliseconds.
+  final bestTimesMs = <int, int>{}.obs;
+
+  int? bestTimeMs(int levelNumber) => bestTimesMs[levelNumber];
 
   AppStrings get strings => AppStrings(bangla.value);
   int get totalStars => stars.values.fold(0, (a, b) => a + b);
@@ -64,27 +74,64 @@ class AppController extends GetxController {
     await _box.put(_kBangla, value);
   }
 
-  /// Record a win: keep the best stars and unlock the next level.
-  /// Returns true when this win finished the final level.
-  Future<bool> recordWin({
+  /// Record a win: keep the best stars and best (fastest) time,
+  /// and unlock the next level. [elapsedMs] is the completion time.
+  Future<WinResult> recordWin({
     required int levelNumber,
     required int earnedStars,
+    int? elapsedMs,
   }) async {
     if (earnedStars > (stars[levelNumber] ?? 0)) {
       stars[levelNumber] = earnedStars;
+    }
+    var isNewBest = false;
+    if (elapsedMs != null && elapsedMs >= 0) {
+      final previous = bestTimesMs[levelNumber];
+      if (previous == null || elapsedMs < previous) {
+        bestTimesMs[levelNumber] = elapsedMs;
+        isNewBest = true;
+      }
     }
     if (levelNumber >= unlockedLevel.value && levelNumber < kLevels.length) {
       unlockedLevel.value = levelNumber + 1;
     }
     await _box.put(_kUnlocked, unlockedLevel.value);
     await _box.put(_kStars, stars.map((k, v) => MapEntry(k.toString(), v)));
-    return levelNumber >= kLevels.length;
+    await _box.put(
+      _kBestTimes,
+      bestTimesMs.map((k, v) => MapEntry(k.toString(), v)),
+    );
+    return WinResult(
+      finishedAll: levelNumber >= kLevels.length,
+      isNewBest: isNewBest,
+      bestTimeMs: bestTimesMs[levelNumber],
+    );
   }
 
   Future<void> resetProgress() async {
     unlockedLevel.value = 1;
     stars.clear();
+    bestTimesMs.clear();
     await _box.put(_kUnlocked, 1);
     await _box.delete(_kStars);
+    await _box.delete(_kBestTimes);
   }
+}
+
+/// Outcome of recording a win, for the level-complete screen.
+class WinResult {
+  const WinResult({
+    required this.finishedAll,
+    required this.isNewBest,
+    required this.bestTimeMs,
+  });
+
+  /// True when the final level was finished.
+  final bool finishedAll;
+
+  /// True when this run set a new fastest time for the level.
+  final bool isNewBest;
+
+  /// Best time for the level after this win, if one is recorded.
+  final int? bestTimeMs;
 }
