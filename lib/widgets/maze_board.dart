@@ -4,14 +4,10 @@ import 'package:flutter/material.dart';
 
 import '../controllers/game_session.dart';
 import '../models/level_data.dart';
-import 'balloon_cat.dart';
-import 'neon_button.dart';
+import 'app_ui.dart';
 
-/// The Neon Arrow Maze board: dense glowing arrow paths, a small
-/// balloon on every arrow tail (the POP BALLOONS objective).
-/// No mascot on the board (v4). Tap an arrow to
-/// fly it out. Arrow strokes are slim (v4) but the tap target is
-/// still the whole cell, so taps stay easy.
+/// The arrow board. Tap an arrow to move it out. Arrow strokes
+/// are slim, but the tap target is still the whole cell.
 class ArrowBoard extends StatefulWidget {
   const ArrowBoard({
     super.key,
@@ -58,9 +54,9 @@ class _ArrowBoardState extends State<ArrowBoard>
       aspectRatio: spec.cols / spec.rows,
       child: Container(
         decoration: BoxDecoration(
-          color: const Color(0x66031A16),
-          borderRadius: BorderRadius.circular(18),
-          border: Border.all(color: kMintDim.withValues(alpha: 0.7)),
+          color: const Color(0xFF191D20),
+          borderRadius: BorderRadius.circular(10),
+          border: Border.all(color: kBorder),
         ),
         child: LayoutBuilder(
           builder: (context, constraints) {
@@ -131,7 +127,7 @@ class _BoardPainter extends CustomPainter {
     Offset centre(GridPos p) =>
         origin + Offset((p.x + 0.5) * cell, (p.y + 0.5) * cell);
 
-    // Hint glow under the hinted arrow.
+    // Plain outline under the hinted arrow.
     final hintId = session.hintArrowId;
     if (hintId != null) {
       for (final arrow in session.remaining) {
@@ -140,12 +136,11 @@ class _BoardPainter extends CustomPainter {
           canvas,
           [for (final c in arrow.cells) centre(c)],
           Paint()
-            ..color = Colors.white.withValues(alpha: 0.35 + pulse * 0.4)
+            ..color = Colors.white.withValues(alpha: 0.55)
             ..style = PaintingStyle.stroke
-            ..strokeWidth = cell * (0.40 + pulse * 0.14)
+            ..strokeWidth = cell * 0.34
             ..strokeCap = StrokeCap.round
-            ..strokeJoin = StrokeJoin.round
-            ..maskFilter = MaskFilter.blur(BlurStyle.normal, cell * 0.12),
+            ..strokeJoin = StrokeJoin.round,
         );
       }
     }
@@ -161,15 +156,6 @@ class _BoardPainter extends CustomPainter {
         points = [for (final p in points) p + Offset(dx, 0)];
       }
       _paintArrow(canvas, arrow, points, cell);
-      // Balloon on the tail, gently bobbing.
-      final bob =
-          math.sin((pulse + arrow.id * 0.17) * math.pi * 2) * cell * 0.04;
-      paintBalloon(
-        canvas,
-        points.first + Offset(0, bob - cell * 0.1),
-        cell * 0.20,
-        kNeonPalette[arrow.colorIndex % kNeonPalette.length],
-      );
     }
 
     // Exiting arrow unravels along its own path, then straight out.
@@ -195,29 +181,6 @@ class _BoardPainter extends CustomPainter {
       if (visible.length >= 2) {
         _paintArrow(canvas, exiting, visible, cell);
       }
-      // Balloon pop burst at the tail.
-      if (exitProgress < 0.45) {
-        final tail = centre(exiting.tail);
-        final burst = Paint()
-          ..color = kNeonPalette[exiting.colorIndex % kNeonPalette.length]
-              .withValues(alpha: 1 - exitProgress / 0.45)
-          ..strokeWidth = cell * 0.07
-          ..strokeCap = StrokeCap.round;
-        for (var i = 0; i < 8; i++) {
-          final angle = i * math.pi / 4;
-          final from =
-              tail +
-              Offset(math.cos(angle), math.sin(angle)) *
-                  cell *
-                  (0.12 + exitProgress * 0.5);
-          final to =
-              tail +
-              Offset(math.cos(angle), math.sin(angle)) *
-                  cell *
-                  (0.3 + exitProgress * 0.7);
-          canvas.drawLine(from, to, burst);
-        }
-      }
     }
   }
 
@@ -227,19 +190,7 @@ class _BoardPainter extends CustomPainter {
     List<Offset> points,
     double cell,
   ) {
-    final color = kNeonPalette[arrow.colorIndex % kNeonPalette.length];
-    // Glow, core, glossy highlight.
-    _strokePath(
-      canvas,
-      points,
-      Paint()
-        ..color = color.withValues(alpha: 0.45)
-        ..style = PaintingStyle.stroke
-        ..strokeWidth = cell * 0.36
-        ..strokeCap = StrokeCap.round
-        ..strokeJoin = StrokeJoin.round
-        ..maskFilter = MaskFilter.blur(BlurStyle.normal, cell * 0.11),
-    );
+    final color = kArrowPalette[arrow.colorIndex % kArrowPalette.length];
     _strokePath(
       canvas,
       points,
@@ -247,16 +198,6 @@ class _BoardPainter extends CustomPainter {
         ..color = color
         ..style = PaintingStyle.stroke
         ..strokeWidth = cell * 0.22
-        ..strokeCap = StrokeCap.round
-        ..strokeJoin = StrokeJoin.round,
-    );
-    _strokePath(
-      canvas,
-      points,
-      Paint()
-        ..color = Colors.white.withValues(alpha: 0.35)
-        ..style = PaintingStyle.stroke
-        ..strokeWidth = cell * 0.08
         ..strokeCap = StrokeCap.round
         ..strokeJoin = StrokeJoin.round,
     );
@@ -275,14 +216,6 @@ class _BoardPainter extends CustomPainter {
       ..lineTo(base.dx - side.dx * cell * 0.18, base.dy - side.dy * cell * 0.18)
       ..close();
     canvas.drawPath(headPath, Paint()..color = color);
-    canvas.drawPath(
-      headPath,
-      Paint()
-        ..color = Colors.white.withValues(alpha: 0.55)
-        ..style = PaintingStyle.stroke
-        ..strokeWidth = cell * 0.05
-        ..strokeJoin = StrokeJoin.round,
-    );
   }
 
   void _strokePath(Canvas canvas, List<Offset> points, Paint paint) {

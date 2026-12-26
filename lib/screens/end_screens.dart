@@ -4,12 +4,10 @@ import 'package:get/get.dart';
 import '../controllers/app_controller.dart';
 import '../models/level_data.dart';
 import '../services/sound_service.dart';
-import '../widgets/balloon_cat.dart';
-import '../widgets/neon_button.dart';
+import '../widgets/app_ui.dart';
 import 'game_screen.dart';
 
-/// Pause, level-complete and game-over screens, in the same dark
-/// teal neon style with the cat mascot.
+/// Pause, level-complete and game-over screens.
 
 Widget _panel({required Widget child}) {
   return Center(
@@ -20,12 +18,9 @@ Widget _panel({required Widget child}) {
         child: Container(
           padding: const EdgeInsets.fromLTRB(24, 28, 24, 24),
           decoration: BoxDecoration(
-            color: kPillFill,
-            borderRadius: BorderRadius.circular(24),
-            border: Border.all(color: kMint, width: 1.6),
-            boxShadow: const [
-              BoxShadow(color: Color(0x442EE6A8), blurRadius: 28),
-            ],
+            color: kSurface,
+            borderRadius: BorderRadius.circular(12),
+            border: Border.all(color: kAccent, width: 1),
           ),
           child: child,
         ),
@@ -35,7 +30,7 @@ Widget _panel({required Widget child}) {
 }
 
 Widget _mascotRow() {
-  return const CatWidget(size: 88);
+  return const Icon(Icons.arrow_forward, color: kAccent, size: 36);
 }
 
 /// Navigate to a fresh attempt of [levelNumber] from the end
@@ -68,7 +63,7 @@ class PauseScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      body: NeonBackground(
+      body: AppBackground(
         child: Obx(() {
           final s = app.strings;
           app.bangla.value;
@@ -85,12 +80,12 @@ class PauseScreen extends StatelessWidget {
                     style: const TextStyle(
                       color: Colors.white,
                       fontSize: 26,
-                      fontWeight: FontWeight.w900,
+                      fontWeight: FontWeight.w700,
                     ),
                   ),
                 ),
                 const SizedBox(height: 24),
-                NeonButton(
+                AppButton(
                   key: const ValueKey('pause-resume'),
                   label: s.resume,
                   icon: Icons.play_arrow,
@@ -98,19 +93,19 @@ class PauseScreen extends StatelessWidget {
                   onPressed: () => Navigator.of(context).pop('resume'),
                 ),
                 const SizedBox(height: 12),
-                NeonButton(
+                AppButton(
                   key: const ValueKey('pause-restart'),
                   label: s.restart,
                   icon: Icons.refresh,
-                  color: const Color(0xFF22D3EE),
+                  color: const Color(0xFF6FA287),
                   onPressed: () => Navigator.of(context).pop('restart'),
                 ),
                 const SizedBox(height: 12),
-                NeonButton(
+                AppButton(
                   key: const ValueKey('pause-home'),
                   label: s.home,
                   icon: Icons.home,
-                  color: const Color(0xFFFFD93B),
+                  color: const Color(0xFFD9B45B),
                   onPressed: () => Navigator.of(context).pop('home'),
                 ),
               ],
@@ -128,8 +123,8 @@ class CompleteScreen extends StatelessWidget {
     required this.app,
     required this.levelNumber,
     required this.stars,
-    required this.balloonsPopped,
-    required this.totalBalloons,
+    required this.arrowsCleared,
+    required this.totalArrows,
     required this.crownBonus,
     required this.finishedAll,
     required this.sound,
@@ -139,15 +134,15 @@ class CompleteScreen extends StatelessWidget {
   final SoundService sound;
   final int levelNumber;
   final int stars;
-  final int balloonsPopped;
-  final int totalBalloons;
+  final int arrowsCleared;
+  final int totalArrows;
   final int crownBonus;
   final bool finishedAll;
 
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      body: NeonBackground(
+      body: AppBackground(
         child: Obx(() {
           final s = app.strings;
           app.bangla.value;
@@ -165,7 +160,7 @@ class CompleteScreen extends StatelessWidget {
                     style: const TextStyle(
                       color: Colors.white,
                       fontSize: 26,
-                      fontWeight: FontWeight.w900,
+                      fontWeight: FontWeight.w700,
                     ),
                   ),
                 ),
@@ -173,7 +168,7 @@ class CompleteScreen extends StatelessWidget {
                 Text(
                   '${s.level} $levelNumber',
                   style: const TextStyle(
-                    color: Color(0xFFA7CFC2),
+                    color: Color(0xFFA8ADB3),
                     fontSize: 15,
                   ),
                 ),
@@ -186,8 +181,8 @@ class CompleteScreen extends StatelessWidget {
                         Icons.star,
                         size: 44,
                         color: i < stars
-                            ? const Color(0xFFFFCA28)
-                            : const Color(0xFF33524A),
+                            ? const Color(0xFFD9B45B)
+                            : const Color(0xFF343B40),
                       ),
                   ],
                 ),
@@ -195,7 +190,7 @@ class CompleteScreen extends StatelessWidget {
                 FittedBox(
                   fit: BoxFit.scaleDown,
                   child: Text(
-                    '${s.balloons}: $balloonsPopped/$totalBalloons',
+                    '${s.arrows}: $arrowsCleared/$totalArrows',
                     style: const TextStyle(color: Colors.white, fontSize: 16),
                   ),
                 ),
@@ -208,7 +203,7 @@ class CompleteScreen extends StatelessWidget {
                       children: [
                         const Icon(
                           Icons.workspace_premium,
-                          color: Color(0xFFFFD93B),
+                          color: Color(0xFFD9B45B),
                           size: 20,
                         ),
                         const SizedBox(width: 6),
@@ -229,7 +224,7 @@ class CompleteScreen extends StatelessWidget {
                     s.allLevelsDone,
                     textAlign: TextAlign.center,
                     style: const TextStyle(
-                      color: kMint,
+                      color: kAccent,
                       fontSize: 15,
                       fontWeight: FontWeight.w700,
                     ),
@@ -237,7 +232,7 @@ class CompleteScreen extends StatelessWidget {
                 ],
                 const SizedBox(height: 24),
                 if (levelNumber < kLevels.length) ...[
-                  NeonButton(
+                  AppButton(
                     key: const ValueKey('complete-next'),
                     label: s.next,
                     icon: Icons.arrow_forward,
@@ -251,11 +246,11 @@ class CompleteScreen extends StatelessWidget {
                   ),
                   const SizedBox(height: 12),
                 ],
-                NeonButton(
+                AppButton(
                   key: const ValueKey('complete-replay'),
                   label: s.replay,
                   icon: Icons.refresh,
-                  color: const Color(0xFF22D3EE),
+                  color: const Color(0xFF6FA287),
                   onPressed: () => _openLevel(
                     context,
                     app: app,
@@ -264,11 +259,11 @@ class CompleteScreen extends StatelessWidget {
                   ),
                 ),
                 const SizedBox(height: 12),
-                NeonButton(
+                AppButton(
                   key: const ValueKey('complete-home'),
                   label: s.home,
                   icon: Icons.home,
-                  color: const Color(0xFFFFD93B),
+                  color: const Color(0xFFD9B45B),
                   onPressed: () => _goHome(context),
                 ),
               ],
@@ -285,21 +280,21 @@ class GameOverScreen extends StatelessWidget {
     super.key,
     required this.app,
     required this.levelNumber,
-    required this.balloonsPopped,
-    required this.totalBalloons,
+    required this.arrowsCleared,
+    required this.totalArrows,
     required this.sound,
   });
 
   final AppController app;
   final SoundService sound;
   final int levelNumber;
-  final int balloonsPopped;
-  final int totalBalloons;
+  final int arrowsCleared;
+  final int totalArrows;
 
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      body: NeonBackground(
+      body: AppBackground(
         child: Obx(() {
           final s = app.strings;
           app.bangla.value;
@@ -317,7 +312,7 @@ class GameOverScreen extends StatelessWidget {
                     style: const TextStyle(
                       color: kHeartRed,
                       fontSize: 28,
-                      fontWeight: FontWeight.w900,
+                      fontWeight: FontWeight.w700,
                     ),
                   ),
                 ),
@@ -326,7 +321,7 @@ class GameOverScreen extends StatelessWidget {
                   s.gameOverBody,
                   textAlign: TextAlign.center,
                   style: const TextStyle(
-                    color: Color(0xFFA7CFC2),
+                    color: Color(0xFFA8ADB3),
                     fontSize: 15,
                   ),
                 ),
@@ -339,7 +334,7 @@ class GameOverScreen extends StatelessWidget {
                       const Icon(
                         Icons.favorite_border,
                         size: 26,
-                        color: Color(0xFF5E7A72),
+                        color: Color(0xFF6B7178),
                       ),
                     ],
                   ],
@@ -348,13 +343,13 @@ class GameOverScreen extends StatelessWidget {
                 FittedBox(
                   fit: BoxFit.scaleDown,
                   child: Text(
-                    '${s.level} $levelNumber • ${s.balloons}: '
-                    '$balloonsPopped/$totalBalloons',
+                    '${s.level} $levelNumber • ${s.arrows}: '
+                    '$arrowsCleared/$totalArrows',
                     style: const TextStyle(color: Colors.white, fontSize: 16),
                   ),
                 ),
                 const SizedBox(height: 24),
-                NeonButton(
+                AppButton(
                   key: const ValueKey('gameover-retry'),
                   label: s.retry,
                   icon: Icons.refresh,
@@ -367,11 +362,11 @@ class GameOverScreen extends StatelessWidget {
                   ),
                 ),
                 const SizedBox(height: 12),
-                NeonButton(
+                AppButton(
                   key: const ValueKey('gameover-home'),
                   label: s.home,
                   icon: Icons.home,
-                  color: const Color(0xFFFFD93B),
+                  color: const Color(0xFFD9B45B),
                   onPressed: () => _goHome(context),
                 ),
               ],

@@ -21,10 +21,9 @@ class GridPos {
 
 enum Difficulty { easy, medium, hard }
 
-/// One neon arrow path. [cells] runs tail -> head; [direction] is the
+/// One arrow path. [cells] runs tail -> head; [direction] is the
 /// way the arrowhead points and the way the arrow flies out when its
-/// exit ray is clear. A small balloon sits on the tail cell and pops
-/// when the arrow clears.
+/// exit ray is clear.
 class ArrowPath {
   const ArrowPath({
     required this.id,

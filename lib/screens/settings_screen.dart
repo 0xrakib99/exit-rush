@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 
 import '../controllers/app_controller.dart';
-import '../widgets/neon_button.dart';
+import '../widgets/app_ui.dart';
 
 class SettingsScreen extends StatelessWidget {
   const SettingsScreen({super.key, required this.app});
@@ -11,7 +11,7 @@ class SettingsScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      body: NeonBackground(
+      body: AppBackground(
         child: Obx(() {
           final s = app.strings;
           app.bangla.value;
@@ -33,7 +33,7 @@ class SettingsScreen extends StatelessWidget {
                         style: const TextStyle(
                           color: Colors.white,
                           fontSize: 24,
-                          fontWeight: FontWeight.w800,
+                          fontWeight: FontWeight.w600,
                         ),
                       ),
                     ),
@@ -65,16 +65,16 @@ class SettingsScreen extends StatelessWidget {
                     Container(
                       padding: const EdgeInsets.all(16),
                       decoration: BoxDecoration(
-                        color: kPillFill,
-                        borderRadius: BorderRadius.circular(16),
-                        border: Border.all(color: kMintDim),
+                        color: kSurface,
+                        borderRadius: BorderRadius.circular(10),
+                        border: Border.all(color: kBorder),
                       ),
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
                           Row(
                             children: [
-                              const Icon(Icons.language, color: kMint),
+                              const Icon(Icons.language, color: kAccent),
                               const SizedBox(width: 14),
                               Text(
                                 s.language,
@@ -93,10 +93,10 @@ class SettingsScreen extends StatelessWidget {
                                   onPressed: () => app.setBangla(false),
                                   style: FilledButton.styleFrom(
                                     backgroundColor: !app.bangla.value
-                                        ? kMint
-                                        : const Color(0xFF06231F),
+                                        ? kAccent
+                                        : const Color(0xFF1D2125),
                                     foregroundColor: !app.bangla.value
-                                        ? const Color(0xFF03211A)
+                                        ? const Color(0xFFFFFFFF)
                                         : Colors.white,
                                   ),
                                   child: Text(s.english),
@@ -108,10 +108,10 @@ class SettingsScreen extends StatelessWidget {
                                   onPressed: () => app.setBangla(true),
                                   style: FilledButton.styleFrom(
                                     backgroundColor: app.bangla.value
-                                        ? kMint
-                                        : const Color(0xFF06231F),
+                                        ? kAccent
+                                        : const Color(0xFF1D2125),
                                     foregroundColor: app.bangla.value
-                                        ? const Color(0xFF03211A)
+                                        ? const Color(0xFFFFFFFF)
                                         : Colors.white,
                                   ),
                                   child: Text(s.banglaName),
@@ -123,7 +123,7 @@ class SettingsScreen extends StatelessWidget {
                       ),
                     ),
                     const SizedBox(height: 24),
-                    NeonButton(
+                    AppButton(
                       label: s.resetProgress,
                       icon: Icons.delete_outline,
                       color: kHeartRed,
@@ -132,9 +132,9 @@ class SettingsScreen extends StatelessWidget {
                     const SizedBox(height: 24),
                     Center(
                       child: Text(
-                        '${s.version} v1.0.0+4',
+                        '${s.version} v1.0.0+5',
                         style: const TextStyle(
-                          color: Color(0xFF7FA396),
+                          color: Color(0xFF9AA0A6),
                           fontSize: 13,
                         ),
                       ),
@@ -157,13 +157,13 @@ class SettingsScreen extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
       decoration: BoxDecoration(
-        color: kPillFill,
-        borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: kMintDim),
+        color: kSurface,
+        borderRadius: BorderRadius.circular(10),
+        border: Border.all(color: kBorder),
       ),
       child: Row(
         children: [
-          Icon(icon, color: kMint),
+          Icon(icon, color: kAccent),
           const SizedBox(width: 14),
           Expanded(
             child: Text(

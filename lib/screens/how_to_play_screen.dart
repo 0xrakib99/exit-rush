@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 
 import '../controllers/app_controller.dart';
-import '../widgets/neon_button.dart';
+import '../widgets/app_ui.dart';
 
 class HowToPlayScreen extends StatelessWidget {
   const HowToPlayScreen({super.key, required this.app});
@@ -20,7 +20,7 @@ class HowToPlayScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      body: NeonBackground(
+      body: AppBackground(
         child: Obx(() {
           final s = app.strings;
           app.bangla.value;
@@ -40,7 +40,7 @@ class HowToPlayScreen extends StatelessWidget {
                         style: const TextStyle(
                           color: Colors.white,
                           fontSize: 24,
-                          fontWeight: FontWeight.w800,
+                          fontWeight: FontWeight.w600,
                         ),
                       ),
                     ),
@@ -56,14 +56,14 @@ class HowToPlayScreen extends StatelessWidget {
                     return Container(
                       padding: const EdgeInsets.all(16),
                       decoration: BoxDecoration(
-                        color: kPillFill,
-                        borderRadius: BorderRadius.circular(16),
-                        border: Border.all(color: kMintDim),
+                        color: kSurface,
+                        borderRadius: BorderRadius.circular(10),
+                        border: Border.all(color: kBorder),
                       ),
                       child: Row(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          Icon(_icons[index], color: kMint),
+                          Icon(_icons[index], color: kAccent),
                           const SizedBox(width: 14),
                           Expanded(
                             child: Text(

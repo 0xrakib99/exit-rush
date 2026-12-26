@@ -4,7 +4,7 @@ import 'package:get/get.dart';
 import '../controllers/app_controller.dart';
 import '../services/sound_service.dart';
 import '../screens/splash_screen.dart';
-import '../widgets/neon_button.dart';
+import '../widgets/app_ui.dart';
 
 class ExitRushApp extends StatelessWidget {
   const ExitRushApp({super.key, required this.app, required this.sound});
@@ -19,10 +19,10 @@ class ExitRushApp extends StatelessWidget {
       theme: ThemeData(
         brightness: Brightness.dark,
         colorScheme: ColorScheme.fromSeed(
-          seedColor: kMint,
+          seedColor: kAccent,
           brightness: Brightness.dark,
         ),
-        scaffoldBackgroundColor: kTealBgBottom,
+        scaffoldBackgroundColor: kBackground,
         useMaterial3: true,
       ),
       home: SplashScreen(app: app, sound: sound),

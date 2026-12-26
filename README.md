@@ -1,25 +1,20 @@
-# EXIT RUSH — Neon Arrow Maze
+# EXIT RUSH — Arrow Maze
 
-Tap the neon arrows out, pop every balloon, and keep your 3 hearts.
-A Flutter puzzle game following the reference design: dark teal
-textured background, pill header (LEVEL / hearts / progress %),
-streak pill, "POP BALLOONS x/y (+3 crown)" goal and dense slim
-neon arrow paths on a big board that uses nearly the full screen
-width (v4: no floating balloons, no mascot on the board; the cat
-stays on Home/Splash/end screens, Settings is the top-right gear
-on Home).
+Tap arrows out and keep your 3 hearts.
+Simple plain dark UI: flat colours, clean text and normal
+buttons. No glow, gradients, balloons or mascot. Settings is
+the top-right gear on Home.
 
 ## How to play
 
-1. Tap any neon arrow path. It flies out in the direction its
+1. Tap an arrow. It moves out in the direction its
    arrowhead points — if the exit path is clear.
 2. If another arrow blocks the exit path, it stays stuck (and
    shakes) and you lose a heart. Lose all 3 hearts and the run ends.
-3. Every cleared arrow pops its balloon. Pop them all to finish
-   the level.
+3. Clear every arrow to finish the level.
 4. Clear arrows without a mistake to build a streak ("Amazing!
    10 in a row!"); 5 in a row earns the +3 crown bonus.
-5. Stuck? Tap Hint and a free arrow glows. 3 hints per level.
+5. Stuck? Tap Hint and a free arrow is marked. 3 hints per level.
 6. 36 levels: Easy 9x12 with 18-19 arrows, Medium 10x13 with
    24-25, Hard 11x14 with 30-31. 12 Easy, 12 Medium, 12 Hard. — 12 Easy, 12 Medium, 12 Hard. Finishing a level
    unlocks the next one. Stars: 3 with no heart lost, 2 with one
@@ -30,9 +25,8 @@ on Home).
 - Levels are solvable by construction (arrows are placed in reverse
   removal order, so a clear order always exists) and a solver test
   proves all 36 levels clearable by replaying the winning order
-- CustomPainter board: glowing neon arrow paths with arrowheads,
-  tail balloons that pop with a burst, exit-unravel and shake
-  animations, hint glow — no image assets
+- CustomPainter board: flat arrow paths with arrowheads,
+  exit and shake animations, plain hint outline — no image assets
 - Splash, Home, Levels (difficulty filter), Gameplay, Pause,
   Level Complete, Game Over and Settings screens
 - GetX state management; Hive persistence for settings (sound /
@@ -50,7 +44,7 @@ on Home).
   `lib/controllers`, `lib/services`, `lib/screens`, `lib/widgets`.
   Game rules live in a pure-Dart `GameSession` and level generation
   in `level_data.dart`, so everything is unit-tested.
-- Application ID: `com.rakib.exit_rush`, version `1.0.0+4`.
+- Application ID: `com.rakib.exit_rush`, version `1.0.0+5`.
 
 ## Run
 

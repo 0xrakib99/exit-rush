@@ -184,7 +184,7 @@ void main() {
 
     // How to Play -> back.
     await tapKey(tester, 'home-how-to-play');
-    expect(find.textContaining('Tap any neon arrow'), findsOneWidget);
+    expect(find.textContaining('Tap an arrow'), findsOneWidget);
     await tester.tap(find.byIcon(Icons.arrow_back));
     await tester.pump(const Duration(milliseconds: 700));
     expect(find.byKey(const ValueKey('home-play')), findsOneWidget);
@@ -283,7 +283,7 @@ void main() {
     await tapKey(tester, 'gameover-retry');
     expect(find.text('LEVEL'), findsOneWidget);
     expect(find.byIcon(Icons.favorite), findsNWidgets(3));
-    expect(find.textContaining('POP BALLOONS • 0/18'), findsOneWidget);
+    expect(find.textContaining('Clear arrows • 0/18'), findsOneWidget);
 
     await die(tester);
     await tapKey(tester, 'gameover-home');
@@ -299,12 +299,12 @@ void main() {
     await pumpApp(tester);
     await openPlay(tester);
     await winLevel1(tester);
-    expect(find.text('Balloons: 18/18'), findsOneWidget);
+    expect(find.text('Arrows: 18/18'), findsOneWidget);
 
     await tapKey(tester, 'complete-next');
     expect(find.text('LEVEL'), findsOneWidget);
     expect(find.text('2'), findsOneWidget);
-    expect(find.textContaining('POP BALLOONS • 0/18'), findsOneWidget);
+    expect(find.textContaining('Clear arrows • 0/18'), findsOneWidget);
     expect(tester.takeException(), isNull);
   });
 
@@ -315,7 +315,7 @@ void main() {
 
     await tapKey(tester, 'complete-replay');
     expect(find.text('LEVEL'), findsOneWidget);
-    expect(find.textContaining('POP BALLOONS • 0/18'), findsOneWidget);
+    expect(find.textContaining('Clear arrows • 0/18'), findsOneWidget);
 
     await winLevel1(tester);
     await tapKey(tester, 'complete-home');

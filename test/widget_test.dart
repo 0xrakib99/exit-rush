@@ -78,7 +78,7 @@ void main() {
     // Settings is only the top-right gear, no duplicate button.
     expect(find.byIcon(Icons.settings), findsOneWidget);
     expect(find.text('Settings'), findsNothing);
-    expect(find.textContaining('v1.0.0+4'), findsOneWidget);
+    expect(find.textContaining('v1.0.0+5'), findsOneWidget);
     expect(tester.takeException(), isNull);
   });
 
@@ -126,7 +126,7 @@ void main() {
     await tester.pump(const Duration(milliseconds: 700));
     expect(find.text('Sound'), findsOneWidget);
     expect(find.text('Vibration'), findsOneWidget);
-    expect(find.textContaining('v1.0.0+4'), findsOneWidget);
+    expect(find.textContaining('v1.0.0+5'), findsOneWidget);
 
     await tester.tap(find.text('বাংলা'));
     await tester.pump();
@@ -148,7 +148,7 @@ void main() {
     await tester.tap(find.text('How to Play'));
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 700));
-    expect(find.textContaining('Tap any neon arrow'), findsOneWidget);
+    expect(find.textContaining('Tap an arrow'), findsOneWidget);
     expect(find.textContaining('lose a heart'), findsOneWidget);
     await tester.scrollUntilVisible(find.textContaining('36 levels'), 120);
     await tester.pump();
@@ -175,7 +175,7 @@ void main() {
     await tester.pump();
   }
 
-  testWidgets('gameplay: reference header, clear tap pops a balloon', (
+  testWidgets('gameplay: reference header, clear tap removes an arrow', (
     tester,
   ) async {
     await pumpApp(tester);
@@ -186,17 +186,17 @@ void main() {
     expect(find.text('0%'), findsOneWidget);
     expect(find.byIcon(Icons.local_fire_department), findsOneWidget);
     expect(find.text('Tap a free arrow!'), findsOneWidget);
-    expect(find.textContaining('POP BALLOONS • 0/18 (+3'), findsOneWidget);
+    expect(find.textContaining('Clear arrows • 0/18 (+3'), findsOneWidget);
     expect(find.byIcon(Icons.workspace_premium), findsOneWidget);
     expect(find.textContaining('Hint • 3'), findsOneWidget);
     expect(tester.takeException(), isNull);
 
-    // Tap an arrow the solver says is free: balloon pops, progress up.
+    // Tap an arrow the solver says is free: arrow clears, progress up.
     final arrows = generateLevel(kLevels.first);
     final free = arrows.firstWhere((a) => isClear(kLevels.first, a, arrows));
     await tapBoardCell(tester, free.head);
     await tester.pump(const Duration(milliseconds: 700));
-    expect(find.textContaining('POP BALLOONS • 1/18'), findsOneWidget);
+    expect(find.textContaining('Clear arrows • 1/18'), findsOneWidget);
     expect(find.text('5%'), findsOneWidget);
     expect(find.byIcon(Icons.favorite), findsNWidgets(3));
     expect(tester.takeException(), isNull);
@@ -220,7 +220,7 @@ void main() {
     expect(find.byIcon(Icons.favorite), findsNWidgets(2));
     expect(find.byIcon(Icons.favorite_border), findsOneWidget);
     expect(find.textContaining('Blocked!'), findsOneWidget);
-    expect(find.textContaining('POP BALLOONS • 0/18'), findsOneWidget);
+    expect(find.textContaining('Clear arrows • 0/18'), findsOneWidget);
 
     await tester.tap(find.textContaining('Hint • 3'));
     await tester.pump();
@@ -243,7 +243,7 @@ void main() {
     expect(find.text('লেভেল'), findsWidgets);
     expect(find.byIcon(Icons.favorite), findsNWidgets(3));
     expect(find.text('0%'), findsOneWidget);
-    expect(find.textContaining('বেলুন ফাটাও • 0/18 (+3'), findsOneWidget);
+    expect(find.textContaining('তীর বের করো • 0/18 (+3'), findsOneWidget);
     expect(find.textContaining('ইঙ্গিত • 3'), findsOneWidget);
     expect(tester.takeException(), isNull);
     await tester.pumpWidget(const SizedBox.shrink());
@@ -271,8 +271,8 @@ void main() {
           sound: _sound,
           levelNumber: 1,
           stars: 3,
-          balloonsPopped: 18,
-          totalBalloons: 18,
+          arrowsCleared: 18,
+          totalArrows: 18,
           crownBonus: 3,
           finishedAll: false,
         ),
@@ -280,7 +280,7 @@ void main() {
     );
     await tester.pump();
     expect(find.text('Level Complete!'), findsOneWidget);
-    expect(find.text('Balloons: 18/18'), findsOneWidget);
+    expect(find.text('Arrows: 18/18'), findsOneWidget);
     expect(find.text('Crown bonus: +3'), findsOneWidget);
     expect(find.text('Next Level'), findsOneWidget);
     expect(tester.takeException(), isNull);
@@ -291,8 +291,8 @@ void main() {
           app: _app,
           sound: _sound,
           levelNumber: 1,
-          balloonsPopped: 5,
-          totalBalloons: 18,
+          arrowsCleared: 5,
+          totalArrows: 18,
         ),
       ),
     );

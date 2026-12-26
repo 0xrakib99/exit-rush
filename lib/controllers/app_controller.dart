@@ -77,10 +77,7 @@ class AppController extends GetxController {
       unlockedLevel.value = levelNumber + 1;
     }
     await _box.put(_kUnlocked, unlockedLevel.value);
-    await _box.put(
-      _kStars,
-      stars.map((k, v) => MapEntry(k.toString(), v)),
-    );
+    await _box.put(_kStars, stars.map((k, v) => MapEntry(k.toString(), v)));
     return levelNumber >= kLevels.length;
   }
 

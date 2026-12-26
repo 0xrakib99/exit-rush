@@ -28,7 +28,7 @@ void main() {
         expect(kLevels[i].number, i + 1);
         expect(kLevels[i].difficulty, Difficulty.values[i ~/ 12]);
       }
-      // v4: bigger board, more arrows. Level 1 pops 18 balloons.
+      // v4: bigger board, more arrows. Level 1 has 18 arrows.
       expect(kLevels.first.arrowCount, 18);
       expect(kLevels.first.cols, 9);
       expect(kLevels.first.rows, 12);
@@ -68,7 +68,7 @@ void main() {
         }
         expect(session.status, GameStatus.won);
         expect(session.hearts, 3);
-        expect(session.balloonsPopped, session.totalBalloons);
+        expect(session.arrowsCleared, session.totalArrows);
         expect(session.progressPercent, 100);
         expect(session.stars, 3);
       });
@@ -104,17 +104,17 @@ void main() {
       expect(session.tapArrow(0), TapResult.blocked);
       expect(session.hearts, 2);
       expect(session.remaining.length, 2);
-      expect(session.balloonsPopped, 0);
+      expect(session.arrowsCleared, 0);
       expect(session.progressPercent, 0);
       expect(session.status, GameStatus.playing);
     });
 
-    test('clear tap removes the arrow and pops its balloon', () {
+    test('clear tap removes the arrow', () {
       final session = blockedSetup();
       expect(session.tapArrow(1), TapResult.cleared);
       expect(session.remaining.length, 1);
-      expect(session.balloonsPopped, 1);
-      expect(session.totalBalloons, 2);
+      expect(session.arrowsCleared, 1);
+      expect(session.totalArrows, 2);
       expect(session.progressPercent, 50);
       expect(session.streak, 1);
       // Now A's ray is free.

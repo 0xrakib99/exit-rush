@@ -7,14 +7,13 @@ import '../controllers/game_session.dart';
 import '../models/level_data.dart';
 import '../services/sound_service.dart';
 import '../widgets/maze_board.dart';
-import '../widgets/neon_button.dart';
+import '../widgets/app_ui.dart';
 import 'end_screens.dart';
 
-/// Gameplay screen: dark teal textured background, pill header
-/// (back / LEVEL / hearts / progress % / restart), streak pill,
-/// POP BALLOONS goal title and the big neon arrow board using
-/// nearly the full screen width (v4; no floating balloons, no
-/// board mascot).
+/// Gameplay screen: plain dark background, header
+/// (back / LEVEL / hearts / progress % / restart), streak line,
+/// clear-arrows goal title and the big arrow board using
+/// nearly the full screen width.
 class GameScreen extends StatefulWidget {
   const GameScreen({
     super.key,
@@ -100,8 +99,8 @@ class _GameScreenState extends State<GameScreen> with TickerProviderStateMixin {
           sound: widget.sound,
           levelNumber: widget.levelNumber,
           stars: _session.stars,
-          balloonsPopped: _session.balloonsPopped,
-          totalBalloons: _session.totalBalloons,
+          arrowsCleared: _session.arrowsCleared,
+          totalArrows: _session.totalArrows,
           crownBonus: _session.crownBonus,
           finishedAll: finishedAll,
         ),
@@ -120,8 +119,8 @@ class _GameScreenState extends State<GameScreen> with TickerProviderStateMixin {
           app: widget.app,
           sound: widget.sound,
           levelNumber: widget.levelNumber,
-          balloonsPopped: _session.balloonsPopped,
-          totalBalloons: _session.totalBalloons,
+          arrowsCleared: _session.arrowsCleared,
+          totalArrows: _session.totalArrows,
         ),
       ),
     );
@@ -166,15 +165,15 @@ class _GameScreenState extends State<GameScreen> with TickerProviderStateMixin {
       key: key,
       message: tooltip,
       child: Material(
-        color: kPillFill,
-        shape: const CircleBorder(side: BorderSide(color: kMint, width: 1.6)),
+        color: kSurface,
+        shape: const CircleBorder(side: BorderSide(color: kBorder)),
         child: InkWell(
           customBorder: const CircleBorder(),
           onTap: onPressed,
           child: SizedBox(
             width: 44,
             height: 44,
-            child: Icon(icon, color: kMint, size: 24),
+            child: Icon(icon, color: Colors.white, size: 24),
           ),
         ),
       ),
@@ -186,9 +185,9 @@ class _GameScreenState extends State<GameScreen> with TickerProviderStateMixin {
       height: 48,
       padding: const EdgeInsets.symmetric(horizontal: 10),
       decoration: BoxDecoration(
-        color: kPillFill,
-        borderRadius: BorderRadius.circular(14),
-        border: Border.all(color: kMint, width: 1.6),
+        color: kSurface,
+        borderRadius: BorderRadius.circular(10),
+        border: Border.all(color: kBorder),
       ),
       child: Center(child: child),
     );
@@ -218,7 +217,7 @@ class _GameScreenState extends State<GameScreen> with TickerProviderStateMixin {
                       color: Colors.white,
                       fontSize: 11,
                       fontWeight: FontWeight.w700,
-                      letterSpacing: 1.2,
+                      letterSpacing: 0.4,
                     ),
                   ),
                   Text(
@@ -226,7 +225,7 @@ class _GameScreenState extends State<GameScreen> with TickerProviderStateMixin {
                     style: const TextStyle(
                       color: Colors.white,
                       fontSize: 16,
-                      fontWeight: FontWeight.w900,
+                      fontWeight: FontWeight.w700,
                       height: 1,
                     ),
                   ),
@@ -253,7 +252,7 @@ class _GameScreenState extends State<GameScreen> with TickerProviderStateMixin {
                       size: 24,
                       color: i < _session.hearts
                           ? kHeartRed
-                          : const Color(0xFF5E7A72),
+                          : const Color(0xFF6B7178),
                     ),
                   ],
                 ],
@@ -276,7 +275,7 @@ class _GameScreenState extends State<GameScreen> with TickerProviderStateMixin {
                     style: const TextStyle(
                       color: Colors.white,
                       fontSize: 15,
-                      fontWeight: FontWeight.w800,
+                      fontWeight: FontWeight.w600,
                       height: 1,
                     ),
                   ),
@@ -288,8 +287,8 @@ class _GameScreenState extends State<GameScreen> with TickerProviderStateMixin {
                       child: LinearProgressIndicator(
                         value: _session.progressPercent / 100,
                         minHeight: 6,
-                        backgroundColor: const Color(0xFF13473C),
-                        valueColor: const AlwaysStoppedAnimation(kMint),
+                        backgroundColor: const Color(0xFF2B3035),
+                        valueColor: const AlwaysStoppedAnimation(kAccent),
                       ),
                     ),
                   ),
@@ -314,16 +313,16 @@ class _GameScreenState extends State<GameScreen> with TickerProviderStateMixin {
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 7),
       decoration: BoxDecoration(
-        color: kPillFill,
-        borderRadius: BorderRadius.circular(20),
-        border: Border.all(color: kMint, width: 1.4),
+        color: kSurface,
+        borderRadius: BorderRadius.circular(10),
+        border: Border.all(color: kBorder),
       ),
       child: Row(
         mainAxisSize: MainAxisSize.min,
         children: [
           const Icon(
             Icons.local_fire_department,
-            color: Color(0xFFFF9F2E),
+            color: Color(0xFFD08C60),
             size: 19,
           ),
           const SizedBox(width: 6),
@@ -352,27 +351,27 @@ class _GameScreenState extends State<GameScreen> with TickerProviderStateMixin {
         mainAxisSize: MainAxisSize.min,
         children: [
           Text(
-            '${s.popBalloons} • ${_session.balloonsPopped}/${_session.totalBalloons} (+3 ',
+            '${s.clearArrows} • ${_session.arrowsCleared}/${_session.totalArrows} (+3 ',
             style: const TextStyle(
               color: Colors.white,
               fontSize: 19,
-              fontWeight: FontWeight.w900,
-              letterSpacing: 0.6,
+              fontWeight: FontWeight.w700,
+              letterSpacing: 0.2,
             ),
           ),
           Icon(
             Icons.workspace_premium,
             size: 22,
             color: _session.crownBonus > 0
-                ? const Color(0xFFFFD93B)
-                : const Color(0xFF8FA8A0),
+                ? const Color(0xFFD9B45B)
+                : const Color(0xFF8A9096),
           ),
           const Text(
             ')',
             style: TextStyle(
               color: Colors.white,
               fontSize: 19,
-              fontWeight: FontWeight.w900,
+              fontWeight: FontWeight.w700,
             ),
           ),
         ],
@@ -387,13 +386,13 @@ class _GameScreenState extends State<GameScreen> with TickerProviderStateMixin {
       children: [
         Material(
           key: const ValueKey('game-hint'),
-          color: kPillFill,
+          color: kSurface,
           shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(18),
-            side: const BorderSide(color: Color(0xFFFFD93B), width: 1.4),
+            borderRadius: BorderRadius.circular(10),
+            side: const BorderSide(color: kBorder),
           ),
           child: InkWell(
-            borderRadius: BorderRadius.circular(18),
+            borderRadius: BorderRadius.circular(10),
             onTap: _hint,
             child: Padding(
               padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
@@ -402,7 +401,7 @@ class _GameScreenState extends State<GameScreen> with TickerProviderStateMixin {
                 children: [
                   const Icon(
                     Icons.lightbulb_outline,
-                    color: Color(0xFFFFD93B),
+                    color: Color(0xFFD9B45B),
                     size: 19,
                   ),
                   const SizedBox(width: 6),
@@ -422,8 +421,8 @@ class _GameScreenState extends State<GameScreen> with TickerProviderStateMixin {
         const SizedBox(width: 12),
         Material(
           key: const ValueKey('game-pause'),
-          color: kPillFill,
-          shape: const CircleBorder(side: BorderSide(color: kMint)),
+          color: kSurface,
+          shape: const CircleBorder(side: BorderSide(color: kBorder)),
           child: InkWell(
             customBorder: const CircleBorder(),
             onTap: _pause,
@@ -432,7 +431,7 @@ class _GameScreenState extends State<GameScreen> with TickerProviderStateMixin {
               child: const SizedBox(
                 width: 38,
                 height: 38,
-                child: Icon(Icons.pause, color: kMint, size: 20),
+                child: Icon(Icons.pause, color: Colors.white, size: 20),
               ),
             ),
           ),
@@ -444,7 +443,7 @@ class _GameScreenState extends State<GameScreen> with TickerProviderStateMixin {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      body: NeonBackground(
+      body: AppBackground(
         child: SingleChildScrollView(
           padding: const EdgeInsets.fromLTRB(8, 8, 8, 16),
           child: Center(
@@ -472,7 +471,7 @@ class _GameScreenState extends State<GameScreen> with TickerProviderStateMixin {
                                 _message!,
                                 textAlign: TextAlign.center,
                                 style: const TextStyle(
-                                  color: Color(0xFFFFD54F),
+                                  color: Color(0xFFD9B45B),
                                   fontSize: 14,
                                   fontWeight: FontWeight.w600,
                                 ),

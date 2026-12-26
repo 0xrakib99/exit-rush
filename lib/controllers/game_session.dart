@@ -4,11 +4,11 @@ enum GameStatus { playing, won, lost }
 
 enum TapResult { cleared, blocked, ignored }
 
-/// Pure Neon Arrow Maze logic for one attempt. No widgets, no timers,
+/// Pure Arrow Maze logic for one attempt. No widgets, no timers,
 /// so every rule is unit-testable.
 ///
-/// Tap an arrow: if its exit ray is clear it flies out and pops its
-/// balloon; if another arrow blocks the ray it stays and you lose a
+/// Tap an arrow: if its exit ray is clear it moves out; if
+/// another arrow blocks the ray it stays and you lose a
 /// heart. Clear every arrow to win; lose all 3 hearts and it is over.
 class GameSession {
   GameSession(this.spec, {List<ArrowPath>? arrows})
@@ -33,9 +33,7 @@ class GameSession {
   int get totalArrows => _allArrows.length;
   int get cleared => totalArrows - remaining.length;
 
-  /// Balloons pop one per cleared arrow.
-  int get balloonsPopped => cleared;
-  int get totalBalloons => totalArrows;
+  int get arrowsCleared => cleared;
 
   /// 0..100, shown in the header progress pill.
   int get progressPercent =>

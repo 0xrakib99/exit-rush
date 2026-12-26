@@ -4,7 +4,7 @@ import 'package:get/get.dart';
 import '../controllers/app_controller.dart';
 import '../models/level_data.dart';
 import '../services/sound_service.dart';
-import '../widgets/neon_button.dart';
+import '../widgets/app_ui.dart';
 import 'game_screen.dart';
 
 /// Level select with Easy / Medium / Hard filter chips.
@@ -23,14 +23,13 @@ class _LevelsScreenState extends State<LevelsScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      body: NeonBackground(
+      body: AppBackground(
         child: Obx(() {
           final s = widget.app.strings;
           widget.app.bangla.value;
           widget.app.unlockedLevel.value;
           widget.app.stars.length;
-          final levels =
-              kLevels.where((l) => l.difficulty == _filter).toList();
+          final levels = kLevels.where((l) => l.difficulty == _filter).toList();
           return Column(
             children: [
               Padding(
@@ -47,7 +46,7 @@ class _LevelsScreenState extends State<LevelsScreen> {
                         style: const TextStyle(
                           color: Colors.white,
                           fontSize: 24,
-                          fontWeight: FontWeight.w800,
+                          fontWeight: FontWeight.w600,
                         ),
                       ),
                     ),
@@ -87,30 +86,28 @@ class _LevelsScreenState extends State<LevelsScreen> {
                     final unlocked = widget.app.isUnlocked(level.number);
                     final stars = widget.app.stars[level.number] ?? 0;
                     return Material(
-                      color: unlocked
-                          ? kPillFill
-                          : const Color(0xFF07241E),
+                      color: unlocked ? kSurface : const Color(0xFF191D20),
                       shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(18),
+                        borderRadius: BorderRadius.circular(10),
                         side: BorderSide(
                           color: unlocked
-                              ? const Color(0xFF22D3EE)
-                              : const Color(0xFF1E4A3F),
-                          width: 1.3,
+                              ? const Color(0xFF6FA287)
+                              : const Color(0xFF343B40),
+                          width: 1,
                         ),
                       ),
                       child: InkWell(
-                        borderRadius: BorderRadius.circular(18),
+                        borderRadius: BorderRadius.circular(10),
                         onTap: unlocked
                             ? () => Navigator.of(context).push(
-                                  MaterialPageRoute<void>(
-                                    builder: (_) => GameScreen(
-                                      app: widget.app,
-                                      sound: widget.sound,
-                                      levelNumber: level.number,
-                                    ),
+                                MaterialPageRoute<void>(
+                                  builder: (_) => GameScreen(
+                                    app: widget.app,
+                                    sound: widget.sound,
+                                    levelNumber: level.number,
                                   ),
-                                )
+                                ),
+                              )
                             : null,
                         child: Padding(
                           padding: const EdgeInsets.all(10),
@@ -123,13 +120,13 @@ class _LevelsScreenState extends State<LevelsScreen> {
                                   style: const TextStyle(
                                     color: Colors.white,
                                     fontSize: 30,
-                                    fontWeight: FontWeight.w900,
+                                    fontWeight: FontWeight.w700,
                                   ),
                                 )
                               else
                                 const Icon(
                                   Icons.lock,
-                                  color: Color(0xFF7FA396),
+                                  color: Color(0xFF9AA0A6),
                                   size: 30,
                                 ),
                               const SizedBox(height: 4),
@@ -138,7 +135,7 @@ class _LevelsScreenState extends State<LevelsScreen> {
                                     ? '${s.level} ${level.number}'
                                     : s.locked,
                                 style: const TextStyle(
-                                  color: Color(0xFFA7CFC2),
+                                  color: Color(0xFFA8ADB3),
                                   fontSize: 13,
                                 ),
                               ),
@@ -151,8 +148,8 @@ class _LevelsScreenState extends State<LevelsScreen> {
                                       Icons.star,
                                       size: 18,
                                       color: i < stars
-                                          ? const Color(0xFFFFCA28)
-                                          : const Color(0xFF1E4A3F),
+                                          ? const Color(0xFFD9B45B)
+                                          : const Color(0xFF343B40),
                                     ),
                                 ],
                               ),
@@ -177,13 +174,13 @@ class _LevelsScreenState extends State<LevelsScreen> {
     required VoidCallback onTap,
   }) {
     return Material(
-      color: selected ? kMint : kPillFill,
+      color: selected ? kAccent : kSurface,
       shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(20),
-        side: const BorderSide(color: kMint, width: 1.4),
+        borderRadius: BorderRadius.circular(10),
+        side: const BorderSide(color: kAccent, width: 1),
       ),
       child: InkWell(
-        borderRadius: BorderRadius.circular(20),
+        borderRadius: BorderRadius.circular(10),
         onTap: onTap,
         child: Padding(
           padding: const EdgeInsets.symmetric(vertical: 9),
@@ -191,9 +188,9 @@ class _LevelsScreenState extends State<LevelsScreen> {
             label,
             textAlign: TextAlign.center,
             style: TextStyle(
-              color: selected ? const Color(0xFF03211A) : Colors.white,
+              color: selected ? const Color(0xFFFFFFFF) : Colors.white,
               fontSize: 14,
-              fontWeight: FontWeight.w800,
+              fontWeight: FontWeight.w600,
             ),
           ),
         ),

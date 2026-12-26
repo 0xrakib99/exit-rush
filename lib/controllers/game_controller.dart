@@ -10,11 +10,8 @@ import 'game_session.dart';
 /// [GameSession], mirrors its state reactively, and plays
 /// sounds / haptics. Animation and navigation stay in the screen.
 class GameController extends GetxController {
-  GameController({
-    required this.spec,
-    required this.app,
-    required this.sound,
-  }) : session = GameSession(spec);
+  GameController({required this.spec, required this.app, required this.sound})
+    : session = GameSession(spec);
 
   final LevelSpec spec;
   final AppController app;

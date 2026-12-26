@@ -7,8 +7,8 @@ class AppStrings {
 
   String get appName => 'EXIT RUSH';
   String get tagline => bangla
-      ? 'তীরে ট্যাপ করো, বেলুন ফাটাও!'
-      : 'Tap the arrows, pop the balloons!';
+      ? 'পথ খুঁজে বের করো, বেরিয়ে যাও।'
+      : 'Find the path. Rush to exit.';
   String get play => bangla ? 'খেলো' : 'Play';
   String get levels => bangla ? 'লেভেল' : 'Levels';
   String get howToPlay => bangla ? 'কীভাবে খেলবে' : 'How to Play';
@@ -40,26 +40,24 @@ class AppStrings {
   String get retry => bangla ? 'আবার চেষ্টা করো' : 'Retry';
   String get levelComplete => bangla ? 'লেভেল শেষ!' : 'Level Complete!';
   String get gameOver => bangla ? 'খেলা শেষ!' : 'Game Over!';
-  String get gameOverBody => bangla
-      ? 'সব হৃদয় শেষ। আবার চেষ্টা করো!'
-      : 'Out of hearts. Try again!';
-  String get balloons => bangla ? 'বেলুন' : 'Balloons';
-  String get popBalloons => bangla ? 'বেলুন ফাটাও' : 'POP BALLOONS';
+  String get gameOverBody =>
+      bangla ? 'সব হৃদয় শেষ। আবার চেষ্টা করো!' : 'Out of hearts. Try again!';
+  String get arrows => bangla ? 'তীর' : 'Arrows';
+  String get clearArrows => bangla ? 'তীর বের করো' : 'Clear arrows';
   String get crownBonus => bangla ? 'মুকুট বোনাস' : 'Crown bonus';
   String get hint => bangla ? 'ইঙ্গিত' : 'Hint';
   String get noHintsLeft => bangla ? 'ইঙ্গিত শেষ!' : 'No hints left!';
-  String get blocked => bangla
-      ? 'পথ বন্ধ! একটা হৃদয় গেল।'
-      : 'Blocked! One heart lost.';
+  String get blocked =>
+      bangla ? 'পথ বন্ধ! একটা হৃদয় গেল।' : 'Blocked! One heart lost.';
   String get allLevelsDone => bangla
       ? 'সব লেভেল শেষ! তুমি EXIT RUSH চ্যাম্পিয়ন!'
       : 'All levels complete! You are the EXIT RUSH champion!';
 
   String difficultyName(Difficulty difficulty) => switch (difficulty) {
-        Difficulty.easy => bangla ? 'সহজ' : 'Easy',
-        Difficulty.medium => bangla ? 'মাঝারি' : 'Medium',
-        Difficulty.hard => bangla ? 'কঠিন' : 'Hard',
-      };
+    Difficulty.easy => bangla ? 'সহজ' : 'Easy',
+    Difficulty.medium => bangla ? 'মাঝারি' : 'Medium',
+    Difficulty.hard => bangla ? 'কঠিন' : 'Hard',
+  };
 
   /// Streak pill text, like the reference "Amazing! 10 in a row!".
   String streakMessage(int streak) {
@@ -79,17 +77,17 @@ class AppStrings {
       ? const [
           'যেকোনো রঙিন তীর পথে ট্যাপ করো। তীরের মাথা যেদিকে, সেদিকেই সে উড়ে বেরিয়ে যাবে।',
           'বেরোনোর পথে অন্য তীর থাকলে সে আটকে যাবে আর একটা হৃদয় যাবে। ৩টা হৃদয়ই গেলে খেলা শেষ।',
-          'প্রতিটা তীর বেরোলেই তার বেলুন ফাটবে। সব বেলুন ফাটালেই লেভেল শেষ!',
+          'সব তীর বের করলেই লেভেল শেষ।',
           'ভুল না করে টানা তীর বের করলে streak বাড়বে; টানা ৫টা হলেই +৩ মুকুট বোনাস!',
-          'আটকে গেলে ইঙ্গিত (Hint) বোতাম চাপো — একটা মুক্ত তীর জ্বলে উঠবে। প্রতি লেভেলে ৩টা ইঙ্গিত।',
+          'আটকে গেলে ইঙ্গিত (Hint) বোতাম চাপো — একটা মুক্ত তীর দেখিয়ে দেবে। প্রতি লেভেলে ৩টা ইঙ্গিত।',
           'সহজ, মাঝারি আর কঠিন — মোট ৩৬টা লেভেল। লেভেল শেষ করলে পরেরটা খুলবে।',
         ]
       : const [
-          'Tap any neon arrow path. It flies out in the direction its arrowhead points.',
+          'Tap an arrow. It moves out in the direction its arrowhead points.',
           'If another arrow blocks the exit path, it stays stuck and you lose a heart. Lose all 3 hearts and the run ends.',
-          'Every cleared arrow pops its balloon. Pop them all to finish the level!',
+          'Clear every arrow to finish the level.',
           'Clear arrows without a mistake to build a streak; 5 in a row earns the +3 crown bonus!',
-          'Stuck? Tap Hint and a free arrow will glow. You get 3 hints per level.',
+          'Stuck? Tap Hint and a free arrow will be marked. You get 3 hints per level.',
           '36 levels across Easy, Medium and Hard. Finishing a level unlocks the next one.',
         ];
 }

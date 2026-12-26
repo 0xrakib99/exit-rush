@@ -5,11 +5,10 @@ import 'package:get/get.dart';
 
 import '../controllers/app_controller.dart';
 import '../services/sound_service.dart';
-import '../widgets/balloon_cat.dart';
-import '../widgets/neon_button.dart';
+import '../widgets/app_ui.dart';
 import 'home_screen.dart';
 
-/// Splash: cat, title, then straight to Home.
+/// Splash: title, then straight to Home.
 class SplashScreen extends StatefulWidget {
   const SplashScreen({super.key, required this.app, required this.sound});
   final AppController app;
@@ -44,7 +43,7 @@ class _SplashScreenState extends State<SplashScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      body: NeonBackground(
+      body: AppBackground(
         child: Center(
           child: Obx(() {
             final s = widget.app.strings;
@@ -52,7 +51,7 @@ class _SplashScreenState extends State<SplashScreen> {
             return Column(
               mainAxisSize: MainAxisSize.min,
               children: [
-                const CatWidget(size: 120),
+                const Icon(Icons.arrow_forward, color: kAccent, size: 44),
                 const SizedBox(height: 20),
                 const FittedBox(
                   fit: BoxFit.scaleDown,
@@ -60,9 +59,9 @@ class _SplashScreenState extends State<SplashScreen> {
                     'EXIT RUSH',
                     style: TextStyle(
                       color: Colors.white,
-                      fontSize: 44,
-                      fontWeight: FontWeight.w900,
-                      letterSpacing: 3,
+                      fontSize: 36,
+                      fontWeight: FontWeight.w700,
+                      letterSpacing: 0.5,
                     ),
                   ),
                 ),
@@ -71,7 +70,7 @@ class _SplashScreenState extends State<SplashScreen> {
                   s.tagline,
                   textAlign: TextAlign.center,
                   style: const TextStyle(
-                    color: Color(0xFFA7CFC2),
+                    color: Color(0xFFA8ADB3),
                     fontSize: 16,
                   ),
                 ),
@@ -79,16 +78,16 @@ class _SplashScreenState extends State<SplashScreen> {
                 const SizedBox(
                   width: 120,
                   child: LinearProgressIndicator(
-                    minHeight: 6,
-                    backgroundColor: Color(0xFF13473C),
-                    valueColor: AlwaysStoppedAnimation(kMint),
+                    minHeight: 3,
+                    backgroundColor: Color(0xFF2B3035),
+                    valueColor: AlwaysStoppedAnimation(kAccent),
                   ),
                 ),
                 const SizedBox(height: 16),
                 Text(
-                  '${s.version} v1.0.0+4',
+                  '${s.version} v1.0.0+5',
                   style: const TextStyle(
-                    color: Color(0xFF7FA396),
+                    color: Color(0xFF9AA0A6),
                     fontSize: 13,
                   ),
                 ),

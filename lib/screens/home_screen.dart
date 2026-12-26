@@ -4,8 +4,7 @@ import 'package:get/get.dart';
 import '../controllers/app_controller.dart';
 import '../models/level_data.dart';
 import '../services/sound_service.dart';
-import '../widgets/balloon_cat.dart';
-import '../widgets/neon_button.dart';
+import '../widgets/app_ui.dart';
 import 'game_screen.dart';
 import 'how_to_play_screen.dart';
 import 'levels_screen.dart';
@@ -19,7 +18,7 @@ class HomeScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      body: NeonBackground(
+      body: AppBackground(
         child: Stack(
           children: [
             Center(
@@ -41,7 +40,11 @@ class HomeScreen extends StatelessWidget {
                     return Column(
                       mainAxisSize: MainAxisSize.min,
                       children: [
-                        const CatWidget(size: 104),
+                        const Icon(
+                          Icons.arrow_forward,
+                          color: kAccent,
+                          size: 40,
+                        ),
                         const SizedBox(height: 18),
                         const FittedBox(
                           fit: BoxFit.scaleDown,
@@ -50,9 +53,9 @@ class HomeScreen extends StatelessWidget {
                             textAlign: TextAlign.center,
                             style: TextStyle(
                               color: Colors.white,
-                              fontSize: 42,
-                              fontWeight: FontWeight.w900,
-                              letterSpacing: 3,
+                              fontSize: 34,
+                              fontWeight: FontWeight.w700,
+                              letterSpacing: 0.5,
                             ),
                           ),
                         ),
@@ -61,7 +64,7 @@ class HomeScreen extends StatelessWidget {
                           s.tagline,
                           textAlign: TextAlign.center,
                           style: const TextStyle(
-                            color: Color(0xFFA7CFC2),
+                            color: Color(0xFFA8ADB3),
                             fontSize: 16,
                           ),
                         ),
@@ -73,7 +76,7 @@ class HomeScreen extends StatelessWidget {
                             children: [
                               const Icon(
                                 Icons.star,
-                                color: Color(0xFFFFCA28),
+                                color: Color(0xFFD9B45B),
                                 size: 20,
                               ),
                               const SizedBox(width: 6),
@@ -88,7 +91,7 @@ class HomeScreen extends StatelessWidget {
                           ),
                         ),
                         const SizedBox(height: 28),
-                        NeonButton(
+                        AppButton(
                           key: const ValueKey('home-play'),
                           label:
                               '${s.play} • ${s.level} $nextLevel (${s.difficultyName(nextSpec.difficulty)})',
@@ -105,11 +108,11 @@ class HomeScreen extends StatelessWidget {
                           ),
                         ),
                         const SizedBox(height: 12),
-                        NeonButton(
+                        AppButton(
                           key: const ValueKey('home-levels'),
                           label: s.levels,
                           icon: Icons.grid_view,
-                          color: const Color(0xFF22D3EE),
+                          color: const Color(0xFF6FA287),
                           onPressed: () => Navigator.of(context).push(
                             MaterialPageRoute<void>(
                               builder: (_) =>
@@ -118,11 +121,11 @@ class HomeScreen extends StatelessWidget {
                           ),
                         ),
                         const SizedBox(height: 12),
-                        NeonButton(
+                        AppButton(
                           key: const ValueKey('home-how-to-play'),
                           label: s.howToPlay,
                           icon: Icons.help_outline,
-                          color: const Color(0xFFB388FF),
+                          color: const Color(0xFF6FA287),
                           onPressed: () => Navigator.of(context).push(
                             MaterialPageRoute<void>(
                               builder: (_) => HowToPlayScreen(app: app),
@@ -131,9 +134,9 @@ class HomeScreen extends StatelessWidget {
                         ),
                         const SizedBox(height: 24),
                         Text(
-                          '${s.version} v1.0.0+4',
+                          '${s.version} v1.0.0+5',
                           style: const TextStyle(
-                            color: Color(0xFF7FA396),
+                            color: Color(0xFF9AA0A6),
                             fontSize: 13,
                           ),
                         ),
@@ -151,17 +154,15 @@ class HomeScreen extends StatelessWidget {
               child: Obx(() {
                 app.bangla.value;
                 return Material(
-                  color: kPillFill,
-                  shape: const CircleBorder(
-                    side: BorderSide(color: Color(0xFFFFB300), width: 1.4),
-                  ),
+                  color: kSurface,
+                  shape: const CircleBorder(side: BorderSide(color: kBorder)),
                   child: IconButton(
                     key: const ValueKey('home-settings'),
                     tooltip: app.strings.settings,
                     icon: const Icon(
                       Icons.settings,
-                      color: Color(0xFFFFB300),
-                      size: 26,
+                      color: Colors.white,
+                      size: 24,
                     ),
                     onPressed: () => Navigator.of(context).push(
                       MaterialPageRoute<void>(
