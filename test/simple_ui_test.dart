@@ -23,7 +23,7 @@ void main() {
     }
     expect(File('lib/widgets/balloon_cat.dart').existsSync(), isFalse);
     // v6: arrows drawn thinner than v5 (0.22 of a cell).
-    expect(source, contains('cell * 0.13'));
+    expect(source, contains('cell * 0.16'));
     expect(source, isNot(contains('strokeWidth = cell * 0.22')));
   });
 }

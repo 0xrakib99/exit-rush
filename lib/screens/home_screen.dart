@@ -59,7 +59,10 @@ class HomeScreen extends StatelessWidget {
                         Text(
                           s.tagline,
                           textAlign: TextAlign.center,
-                          style: TextStyle(color: p.muted, fontSize: 16),
+                          style: TextStyle(
+                            color: p.muted,
+                            fontSize: 16,
+                          ),
                         ),
                         const SizedBox(height: 14),
                         FittedBox(
@@ -67,11 +70,18 @@ class HomeScreen extends StatelessWidget {
                           child: Row(
                             mainAxisAlignment: MainAxisAlignment.center,
                             children: [
-                              Icon(Icons.star, color: p.gold, size: 20),
+                              Icon(
+                                Icons.star,
+                                color: p.gold,
+                                size: 20,
+                              ),
                               const SizedBox(width: 6),
                               Text(
                                 '${s.totalStars}: ${app.totalStars}/${kLevels.length * 3}',
-                                style: TextStyle(color: p.text, fontSize: 15),
+                                style: TextStyle(
+                                  color: p.text,
+                                  fontSize: 15,
+                                ),
                               ),
                               const SizedBox(width: 14),
                               Icon(
@@ -83,7 +93,10 @@ class HomeScreen extends StatelessWidget {
                               Text(
                                 '${app.coins.value}',
                                 key: const ValueKey('home-coins'),
-                                style: TextStyle(color: p.text, fontSize: 15),
+                                style: TextStyle(
+                                  color: p.text,
+                                  fontSize: 15,
+                                ),
                               ),
                             ],
                           ),
@@ -139,8 +152,11 @@ class HomeScreen extends StatelessWidget {
                         ),
                         const SizedBox(height: 24),
                         Text(
-                          '${s.version} v1.0.0+8',
-                          style: TextStyle(color: p.faint, fontSize: 13),
+                          '${s.version} v1.0.0+9',
+                          style: TextStyle(
+                            color: p.faint,
+                            fontSize: 13,
+                          ),
                         ),
                       ],
                     );
@@ -161,7 +177,11 @@ class HomeScreen extends StatelessWidget {
                   child: IconButton(
                     key: const ValueKey('home-settings'),
                     tooltip: app.strings.settings,
-                    icon: Icon(Icons.settings, color: p.text, size: 24),
+                    icon: Icon(
+                      Icons.settings,
+                      color: p.text,
+                      size: 24,
+                    ),
                     onPressed: () => Navigator.of(context).push(
                       MaterialPageRoute<void>(
                         builder: (_) => SettingsScreen(app: app),

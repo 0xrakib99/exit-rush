@@ -15,8 +15,7 @@ import 'settings_screen.dart';
 
 /// Gameplay screen: top bar (restart / theme / stars / settings),
 /// header (back / LEVEL / hearts / progress %), streak line,
-/// clear-arrows goal, dotted-grid colourful arrow board and a
-/// zoom slider at the bottom.
+/// clear-arrows goal and long tangled black/red arrow board.
 class GameScreen extends StatefulWidget {
   const GameScreen({
     super.key,
@@ -40,13 +39,9 @@ class _GameScreenState extends State<GameScreen>
   late final AnimationController _shakeAnim;
   late final Ticker _clockTicker;
   String? _message;
+  bool _showDots = true;
   bool _navigated = false;
 
-  /// Board zoom (1.0–2.0) from the bottom slider / pinch.
-  double _zoom = 1;
-  bool _showDots = true;
-  Size _boardSize = Size.zero;
-  final TransformationController _boardTransform = TransformationController();
 
   /// True while the pause screen is open (timer already paused).
   bool _inPauseScreen = false;
@@ -107,7 +102,6 @@ class _GameScreenState extends State<GameScreen>
     _game.stopTimer();
     _exitAnim.dispose();
     _shakeAnim.dispose();
-    _boardTransform.dispose();
     super.dispose();
   }
 
@@ -228,7 +222,8 @@ class _GameScreenState extends State<GameScreen>
     } else {
       // Resume (or back button): the clock runs again, unless the
       // app is currently backgrounded.
-      if (WidgetsBinding.instance.lifecycleState == AppLifecycleState.resumed) {
+      if (WidgetsBinding.instance.lifecycleState ==
+          AppLifecycleState.resumed) {
         _game.resumeTimer();
       } else {
         _pausedByBackground = true;
@@ -290,7 +285,9 @@ class _GameScreenState extends State<GameScreen>
     _game.pauseTimer();
     _inPauseScreen = true;
     await Navigator.of(context).push(
-      MaterialPageRoute<void>(builder: (_) => SettingsScreen(app: widget.app)),
+      MaterialPageRoute<void>(
+        builder: (_) => SettingsScreen(app: widget.app),
+      ),
     );
     _inPauseScreen = false;
     if (!mounted) return;
@@ -299,20 +296,6 @@ class _GameScreenState extends State<GameScreen>
     } else {
       _pausedByBackground = true;
     }
-  }
-
-  void _setZoom(double value) {
-    final zoom = value.clamp(1.0, 2.0);
-    setState(() => _zoom = zoom);
-    final size = _boardSize;
-    _boardTransform.value = Matrix4.identity()
-      ..translateByDouble(
-        size.width * (1 - zoom) / 2,
-        size.height * (1 - zoom) / 2,
-        0,
-        1,
-      )
-      ..scaleByDouble(zoom, zoom, 1, 1);
   }
 
   /// Screenshot-style top bar: restart + theme on the left, stars
@@ -359,53 +342,17 @@ class _GameScreenState extends State<GameScreen>
     );
   }
 
-  /// Bottom bar: dot-grid toggle, zoom slider, zoom reset.
-  Widget _zoomBar() {
+  /// Bottom bar: dot-grid toggle only (zoom/search removed v9).
+  Widget _gridBar() {
     final p = paletteOf(context);
     final s = widget.app.strings;
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 4),
-      decoration: BoxDecoration(
-        color: p.surface,
-        borderRadius: BorderRadius.circular(28),
-        border: Border.all(color: p.border),
-      ),
-      child: Row(
-        children: [
-          IconButton(
-            key: const ValueKey('board-grid-toggle'),
-            tooltip: s.gridDots,
-            icon: Icon(Icons.grid_4x4, color: _showDots ? p.accent : p.faint),
-            onPressed: () => setState(() => _showDots = !_showDots),
-          ),
-          IconButton(
-            key: const ValueKey('board-zoom-out'),
-            tooltip: s.zoom,
-            icon: Icon(Icons.remove_circle_outline, color: p.text),
-            onPressed: () => _setZoom(_zoom - 0.25),
-          ),
-          Expanded(
-            child: Slider(
-              key: const ValueKey('board-zoom'),
-              value: _zoom,
-              min: 1,
-              max: 2,
-              onChanged: _setZoom,
-            ),
-          ),
-          IconButton(
-            key: const ValueKey('board-zoom-in'),
-            tooltip: s.zoom,
-            icon: Icon(Icons.add_circle_outline, color: p.text),
-            onPressed: () => _setZoom(_zoom + 0.25),
-          ),
-          IconButton(
-            key: const ValueKey('board-zoom-reset'),
-            tooltip: s.zoom,
-            icon: Icon(Icons.search, color: p.text),
-            onPressed: () => _setZoom(1),
-          ),
-        ],
+    return Align(
+      alignment: Alignment.centerLeft,
+      child: IconButton(
+        key: const ValueKey('board-grid-toggle'),
+        tooltip: s.gridDots,
+        icon: Icon(Icons.grid_4x4, color: _showDots ? p.accent : p.faint),
+        onPressed: () => setState(() => _showDots = !_showDots),
       ),
     );
   }
@@ -468,7 +415,9 @@ class _GameScreenState extends State<GameScreen>
                           ? Icons.favorite
                           : Icons.favorite_border,
                       size: 24,
-                      color: i < _session.hearts ? p.danger : p.faint,
+                      color: i < _session.hearts
+                          ? p.danger
+                          : p.faint,
                     ),
                   ],
                 ],
@@ -530,7 +479,11 @@ class _GameScreenState extends State<GameScreen>
       child: Row(
         mainAxisSize: MainAxisSize.min,
         children: [
-          Icon(Icons.local_fire_department, color: p.orange, size: 19),
+          Icon(
+            Icons.local_fire_department,
+            color: p.orange,
+            size: 19,
+          ),
           const SizedBox(width: 6),
           Flexible(
             child: Text(
@@ -600,7 +553,9 @@ class _GameScreenState extends State<GameScreen>
           Icon(
             Icons.workspace_premium,
             size: 22,
-            color: _session.crownBonus > 0 ? p.gold : p.faint,
+            color: _session.crownBonus > 0
+                ? p.gold
+                : p.faint,
           ),
           Text(
             ')',
@@ -636,7 +591,11 @@ class _GameScreenState extends State<GameScreen>
               child: Row(
                 mainAxisSize: MainAxisSize.min,
                 children: [
-                  Icon(Icons.lightbulb_outline, color: p.gold, size: 19),
+                  Icon(
+                    Icons.lightbulb_outline,
+                    color: p.gold,
+                    size: 19,
+                  ),
                   const SizedBox(width: 6),
                   Text(
                     '${s.hint} • ${_session.hintsLeft}',
@@ -729,25 +688,13 @@ class _GameScreenState extends State<GameScreen>
                       builder: (context, constraints) {
                         final width = constraints.maxWidth;
                         final height = width * _spec.rows / _spec.cols;
-                        _boardSize = Size(width, height);
+                        
                         return ClipRRect(
                           borderRadius: BorderRadius.circular(10),
                           child: SizedBox(
                             width: width,
                             height: height,
-                            child: InteractiveViewer(
-                              transformationController: _boardTransform,
-                              minScale: 1,
-                              maxScale: 2,
-                              panEnabled: _zoom > 1,
-                              onInteractionUpdate: (_) {
-                                final scale = _boardTransform.value
-                                    .getMaxScaleOnAxis();
-                                if ((scale - _zoom).abs() > 0.01) {
-                                  setState(() => _zoom = scale.clamp(1.0, 2.0));
-                                }
-                              },
-                              child: AnimatedBuilder(
+                            child: AnimatedBuilder(
                                 animation: Listenable.merge([
                                   _exitAnim,
                                   _shakeAnim,
@@ -762,13 +709,12 @@ class _GameScreenState extends State<GameScreen>
                                   showDots: _showDots,
                                 ),
                               ),
-                            ),
                           ),
                         );
                       },
                     ),
                     const SizedBox(height: 12),
-                    _zoomBar(),
+                    _gridBar(),
                   ],
                 );
               }),

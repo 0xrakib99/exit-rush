@@ -21,7 +21,8 @@ class LevelsScreen extends StatefulWidget {
 class _LevelsScreenState extends State<LevelsScreen> {
   // Open on the band the player is currently in (100 levels each),
   // scrolled near their next level instead of back at level 1.
-  late Difficulty _filter = kLevels[widget.app.nextPlayLevel - 1].difficulty;
+  late Difficulty _filter =
+      kLevels[widget.app.nextPlayLevel - 1].difficulty;
   final ScrollController _scroll = ScrollController();
   bool _scrolledToCurrent = false;
 
@@ -39,7 +40,9 @@ class _LevelsScreenState extends State<LevelsScreen> {
     final offset = row * (tileHeight + 10) - tileHeight;
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (_scroll.hasClients) {
-        _scroll.jumpTo(offset.clamp(0, _scroll.position.maxScrollExtent));
+        _scroll.jumpTo(
+          offset.clamp(0, _scroll.position.maxScrollExtent),
+        );
       }
     });
   }
@@ -124,7 +127,8 @@ class _LevelsScreenState extends State<LevelsScreen> {
                     final unlocked = widget.app.isUnlocked(level.number);
                     final stars = widget.app.stars[level.number] ?? 0;
                     final bestMs = widget.app.bestTimeMs(level.number);
-                    final isCurrent = level.number == widget.app.nextPlayLevel;
+                    final isCurrent =
+                        level.number == widget.app.nextPlayLevel;
                     return Material(
                       color: unlocked ? p.surface : p.surfaceAlt,
                       shape: RoundedRectangleBorder(
@@ -167,7 +171,11 @@ class _LevelsScreenState extends State<LevelsScreen> {
                                   ),
                                 )
                               else
-                                Icon(Icons.lock, color: p.faint, size: 17),
+                                Icon(
+                                  Icons.lock,
+                                  color: p.faint,
+                                  size: 17,
+                                ),
                               const SizedBox(height: 1),
                               FittedBox(
                                 fit: BoxFit.scaleDown,
@@ -194,7 +202,9 @@ class _LevelsScreenState extends State<LevelsScreen> {
                                     Icon(
                                       Icons.star,
                                       size: 10,
-                                      color: i < stars ? p.gold : p.border,
+                                      color: i < stars
+                                          ? p.gold
+                                          : p.border,
                                     ),
                                 ],
                               ),

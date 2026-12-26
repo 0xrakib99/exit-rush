@@ -7,7 +7,7 @@ import '../models/level_data.dart';
 import 'app_ui.dart';
 
 /// The arrow board. Tap an arrow to move it out. Arrow strokes
-/// are thin (stroke 0.13 of a cell), but the tap target is
+/// are thin (stroke 0.16 of a cell), but the tap target is
 /// still the whole cell.
 class ArrowBoard extends StatefulWidget {
   const ArrowBoard({
@@ -143,7 +143,8 @@ class _BoardPainter extends CustomPainter {
 
     // Dotted grid, one dot per cell.
     if (showDots) {
-      final dotPaint = Paint()..color = palette.faint.withValues(alpha: 0.45);
+      final dotPaint = Paint()
+        ..color = palette.faint.withValues(alpha: 0.45);
       for (var y = 0; y < spec.rows; y++) {
         for (var x = 0; x < spec.cols; x++) {
           canvas.drawCircle(centre(GridPos(x, y)), cell * 0.045, dotPaint);
@@ -222,7 +223,7 @@ class _BoardPainter extends CustomPainter {
       Paint()
         ..color = color
         ..style = PaintingStyle.stroke
-        ..strokeWidth = cell * 0.13
+        ..strokeWidth = cell * 0.16
         ..strokeCap = StrokeCap.round
         ..strokeJoin = StrokeJoin.round,
     );

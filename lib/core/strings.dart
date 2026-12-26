@@ -26,8 +26,9 @@ class AppStrings {
   String get soundVolume => bangla ? 'শব্দের মাত্রা' : 'Sound volume';
   String get gameplay => bangla ? 'গেমপ্লে' : 'Gameplay';
   String get showTimer => bangla ? 'সময় দেখাও' : 'Show timer';
-  String get showTimerHint =>
-      bangla ? 'খেলার সময় উপরে ঘড়ি দেখাবে' : 'Show the clock while playing';
+  String get showTimerHint => bangla
+      ? 'খেলার সময় উপরে ঘড়ি দেখাবে'
+      : 'Show the clock while playing';
   String get confirmRestart =>
       bangla ? 'আবার শুরুর আগে জিজ্ঞেস করো' : 'Confirm before restart';
   String get confirmRestartHint => bangla
@@ -39,7 +40,6 @@ class AppStrings {
       ? 'এই চেষ্টার অগ্রগতি মুছে যাবে।'
       : 'Progress in this attempt will be lost.';
   String get helpAndAbout => bangla ? 'সাহায্য ও তথ্য' : 'Help & about';
-  String get zoom => bangla ? 'জুম' : 'Zoom';
   String get coins => bangla ? 'কয়েন' : 'Coins';
   String get coinsEarned => bangla ? 'কয়েন পেয়েছো' : 'Coins earned';
   String get dailyReward => bangla ? 'দৈনিক পুরস্কার' : 'Daily Reward';
@@ -49,8 +49,9 @@ class AppStrings {
   String dailyRewardBody(int amount, int day) => bangla
       ? 'দিন $day: $amount কয়েন পাবে। প্রতিদিন এসে আরো নাও!'
       : 'Day $day: you get $amount coins. Come back daily for more!';
-  String dailyClaimedBody(int amount) =>
-      bangla ? '$amount কয়েন যোগ হয়েছে!' : '$amount coins added!';
+  String dailyClaimedBody(int amount) => bangla
+      ? '$amount কয়েন যোগ হয়েছে!'
+      : '$amount coins added!';
   String get gridDots => bangla ? 'ডট গ্রিড' : 'Dot grid';
   String get progress => bangla ? 'অগ্রগতি' : 'Progress';
   String get completed => bangla ? 'শেষ করা লেভেল' : 'Completed levels';

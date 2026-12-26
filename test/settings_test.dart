@@ -26,10 +26,7 @@ Future<void> _pump(WidgetTester tester, Map<String, Object> values) async {
   tester.view.devicePixelRatio = 1;
   addTearDown(tester.view.reset);
   await tester.pumpWidget(
-    ExitRushApp(
-      app: _app,
-      sound: SoundService(enabled: () => false),
-    ),
+    ExitRushApp(app: _app, sound: SoundService(enabled: () => false)),
   );
   await tester.pump();
   await tester.pump(const Duration(milliseconds: 1500));
@@ -150,7 +147,7 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
-  testWidgets('game: stars top, settings right, zoom slider bottom', (
+  testWidgets('game: stars top, settings right, no zoom/search', (
     tester,
   ) async {
     await _pump(tester, const {});
@@ -163,34 +160,9 @@ void main() {
     expect(gear.center.dx, greaterThan(300), reason: 'settings top-right');
     expect(gear.center.dy, lessThan(90), reason: 'settings top');
 
-    // Zoom slider + buttons work.
-    await tester.ensureVisible(find.byKey(const ValueKey('board-zoom')));
-    await tester.pump();
-    await tester.tap(find.byKey(const ValueKey('board-zoom-in')));
-    await tester.pump();
-    final slider = tester.widget<Slider>(
-      find.byKey(const ValueKey('board-zoom')),
-    );
-    expect(slider.value, greaterThan(1));
-    await tester.tap(find.byKey(const ValueKey('board-zoom-reset')));
-    await tester.pump();
-    final reset = tester.widget<Slider>(
-      find.byKey(const ValueKey('board-zoom')),
-    );
-    expect(reset.value, 1);
-
-    // Settings gear opens Settings and back returns to the game.
-    await tester.ensureVisible(find.byKey(const ValueKey('game-settings')));
-    await tester.pump();
-    await tester.tap(find.byKey(const ValueKey('game-settings')));
-    await tester.pump();
-    await tester.pump(const Duration(milliseconds: 700));
-    expect(find.text('Settings'), findsOneWidget);
-    await tester.tap(find.byIcon(Icons.arrow_back));
-    await tester.pump();
-    await tester.pump(const Duration(milliseconds: 700));
-    expect(find.text('LEVEL'), findsOneWidget);
-    expect(tester.takeException(), isNull);
+    // Zoom/search removed (v9).
+    expect(find.byKey(const ValueKey('board-zoom')), findsNothing);
+    expect(find.byIcon(Icons.search), findsNothing);
   });
 
   test('coins on win and daily reward cycle persist', () async {

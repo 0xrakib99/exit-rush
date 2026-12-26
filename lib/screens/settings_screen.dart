@@ -60,210 +60,211 @@ class SettingsScreen extends StatelessWidget {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.stretch,
                     children: [
-                      _sectionTitle(context, s.appearance),
-                      _card(
+                    _sectionTitle(context, s.appearance),
+                    _card(
+                      context,
+                      child: _segmented(
                         context,
-                        child: _segmented(
-                          context,
-                          options: [
-                            (
-                              key: 'theme-dark',
-                              icon: Icons.dark_mode_outlined,
-                              label: s.dark,
-                              selected: app.darkTheme.value,
-                              onTap: () => app.setDarkTheme(true),
-                            ),
-                            (
-                              key: 'theme-light',
-                              icon: Icons.light_mode_outlined,
-                              label: s.light,
-                              selected: !app.darkTheme.value,
-                              onTap: () => app.setDarkTheme(false),
-                            ),
-                          ],
-                        ),
+                        options: [
+                          (
+                            key: 'theme-dark',
+                            icon: Icons.dark_mode_outlined,
+                            label: s.dark,
+                            selected: app.darkTheme.value,
+                            onTap: () => app.setDarkTheme(true),
+                          ),
+                          (
+                            key: 'theme-light',
+                            icon: Icons.light_mode_outlined,
+                            label: s.light,
+                            selected: !app.darkTheme.value,
+                            onTap: () => app.setDarkTheme(false),
+                          ),
+                        ],
                       ),
-                      const SizedBox(height: 20),
-                      _sectionTitle(context, s.language),
-                      _card(
+                    ),
+                    const SizedBox(height: 20),
+                    _sectionTitle(context, s.language),
+                    _card(
+                      context,
+                      child: _segmented(
                         context,
-                        child: _segmented(
-                          context,
-                          options: [
-                            (
-                              key: 'lang-en',
-                              icon: Icons.language,
-                              label: s.english,
-                              selected: !app.bangla.value,
-                              onTap: () => app.setBangla(false),
-                            ),
-                            (
-                              key: 'lang-bn',
-                              icon: Icons.language,
-                              label: s.banglaName,
-                              selected: app.bangla.value,
-                              onTap: () => app.setBangla(true),
-                            ),
-                          ],
-                        ),
+                        options: [
+                          (
+                            key: 'lang-en',
+                            icon: Icons.language,
+                            label: s.english,
+                            selected: !app.bangla.value,
+                            onTap: () => app.setBangla(false),
+                          ),
+                          (
+                            key: 'lang-bn',
+                            icon: Icons.language,
+                            label: s.banglaName,
+                            selected: app.bangla.value,
+                            onTap: () => app.setBangla(true),
+                          ),
+                        ],
                       ),
-                      const SizedBox(height: 20),
-                      _sectionTitle(context, s.soundEffects),
-                      _card(
-                        context,
-                        child: Column(
-                          children: [
-                            _switchRow(
-                              context,
-                              icon: Icons.volume_up_outlined,
-                              title: s.soundEffects,
-                              value: app.sound.value,
-                              onChanged: app.setSound,
-                            ),
-                            const Divider(height: 20),
-                            Row(
-                              children: [
-                                Icon(
-                                  Icons.volume_down_outlined,
-                                  color: p.accent,
+                    ),
+                    const SizedBox(height: 20),
+                    _sectionTitle(context, s.soundEffects),
+                    _card(
+                      context,
+                      child: Column(
+                        children: [
+                          _switchRow(
+                            context,
+                            icon: Icons.volume_up_outlined,
+                            title: s.soundEffects,
+                            value: app.sound.value,
+                            onChanged: app.setSound,
+                          ),
+                          const Divider(height: 20),
+                          Row(
+                            children: [
+                              Icon(
+                                Icons.volume_down_outlined,
+                                color: p.accent,
+                              ),
+                              const SizedBox(width: 14),
+                              Expanded(
+                                child: Text(
+                                  s.soundVolume,
+                                  style: TextStyle(
+                                    color: p.text,
+                                    fontSize: 16,
+                                  ),
                                 ),
+                              ),
+                              Text(
+                                '${(app.soundVolume.value * 100).round()}%',
+                                style: TextStyle(color: p.muted, fontSize: 14),
+                              ),
+                            ],
+                          ),
+                          Slider(
+                            key: const ValueKey('sound-volume'),
+                            value: app.soundVolume.value,
+                            onChanged: app.sound.value
+                                ? (v) => app.setSoundVolume(v)
+                                : null,
+                          ),
+                          const Divider(height: 20),
+                          _switchRow(
+                            context,
+                            icon: Icons.vibration,
+                            title: s.vibration,
+                            value: app.vibration.value,
+                            onChanged: app.setVibration,
+                          ),
+                        ],
+                      ),
+                    ),
+                    const SizedBox(height: 20),
+                    _sectionTitle(context, s.gameplay),
+                    _card(
+                      context,
+                      child: Column(
+                        children: [
+                          _switchRow(
+                            context,
+                            icon: Icons.timer_outlined,
+                            title: s.showTimer,
+                            subtitle: s.showTimerHint,
+                            value: app.showTimer.value,
+                            onChanged: app.setShowTimer,
+                          ),
+                          const Divider(height: 20),
+                          _switchRow(
+                            context,
+                            icon: Icons.restart_alt,
+                            title: s.confirmRestart,
+                            subtitle: s.confirmRestartHint,
+                            value: app.confirmRestart.value,
+                            onChanged: app.setConfirmRestart,
+                          ),
+                        ],
+                      ),
+                    ),
+                    const SizedBox(height: 20),
+                    _sectionTitle(context, s.helpAndAbout),
+                    _card(
+                      context,
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          InkWell(
+                            key: const ValueKey('settings-how-to-play'),
+                            onTap: () => Navigator.of(context).push(
+                              MaterialPageRoute<void>(
+                                builder: (_) => HowToPlayScreen(app: app),
+                              ),
+                            ),
+                            child: Row(
+                              children: [
+                                Icon(Icons.help_outline, color: p.accent),
                                 const SizedBox(width: 14),
                                 Expanded(
                                   child: Text(
-                                    s.soundVolume,
+                                    s.howToPlay,
                                     style: TextStyle(
                                       color: p.text,
                                       fontSize: 16,
                                     ),
                                   ),
                                 ),
-                                Text(
-                                  '${(app.soundVolume.value * 100).round()}%',
-                                  style: TextStyle(
-                                    color: p.muted,
-                                    fontSize: 14,
-                                  ),
-                                ),
+                                Icon(Icons.chevron_right, color: p.faint),
                               ],
                             ),
-                            Slider(
-                              key: const ValueKey('sound-volume'),
-                              value: app.soundVolume.value,
-                              onChanged: app.sound.value
-                                  ? (v) => app.setSoundVolume(v)
-                                  : null,
+                          ),
+                          const Divider(height: 24),
+                          Text(
+                            s.progress,
+                            style: TextStyle(
+                              color: p.text,
+                              fontSize: 16,
+                              fontWeight: FontWeight.w600,
                             ),
-                            const Divider(height: 20),
-                            _switchRow(
-                              context,
-                              icon: Icons.vibration,
-                              title: s.vibration,
-                              value: app.vibration.value,
-                              onChanged: app.setVibration,
-                            ),
-                          ],
-                        ),
+                          ),
+                          const SizedBox(height: 8),
+                          _infoRow(
+                            context,
+                            s.completed,
+                            '${app.completedLevels}/${kLevels.length}',
+                          ),
+                          _infoRow(
+                            context,
+                            s.unlocked,
+                            '${s.level} ${app.unlockedLevel.value}',
+                          ),
+                          _infoRow(
+                            context,
+                            s.coins,
+                            '${app.coins.value}',
+                          ),
+                          _infoRow(
+                            context,
+                            s.totalStars,
+                            '${app.totalStars}/${kLevels.length * 3}',
+                          ),
+                          const Divider(height: 24),
+                          Text(
+                            s.aboutBody,
+                            style: TextStyle(color: p.muted, fontSize: 14),
+                          ),
+                          const SizedBox(height: 8),
+                          _infoRow(context, s.version, 'v1.0.0+9'),
+                        ],
                       ),
-                      const SizedBox(height: 20),
-                      _sectionTitle(context, s.gameplay),
-                      _card(
-                        context,
-                        child: Column(
-                          children: [
-                            _switchRow(
-                              context,
-                              icon: Icons.timer_outlined,
-                              title: s.showTimer,
-                              subtitle: s.showTimerHint,
-                              value: app.showTimer.value,
-                              onChanged: app.setShowTimer,
-                            ),
-                            const Divider(height: 20),
-                            _switchRow(
-                              context,
-                              icon: Icons.restart_alt,
-                              title: s.confirmRestart,
-                              subtitle: s.confirmRestartHint,
-                              value: app.confirmRestart.value,
-                              onChanged: app.setConfirmRestart,
-                            ),
-                          ],
-                        ),
-                      ),
-                      const SizedBox(height: 20),
-                      _sectionTitle(context, s.helpAndAbout),
-                      _card(
-                        context,
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            InkWell(
-                              key: const ValueKey('settings-how-to-play'),
-                              onTap: () => Navigator.of(context).push(
-                                MaterialPageRoute<void>(
-                                  builder: (_) => HowToPlayScreen(app: app),
-                                ),
-                              ),
-                              child: Row(
-                                children: [
-                                  Icon(Icons.help_outline, color: p.accent),
-                                  const SizedBox(width: 14),
-                                  Expanded(
-                                    child: Text(
-                                      s.howToPlay,
-                                      style: TextStyle(
-                                        color: p.text,
-                                        fontSize: 16,
-                                      ),
-                                    ),
-                                  ),
-                                  Icon(Icons.chevron_right, color: p.faint),
-                                ],
-                              ),
-                            ),
-                            const Divider(height: 24),
-                            Text(
-                              s.progress,
-                              style: TextStyle(
-                                color: p.text,
-                                fontSize: 16,
-                                fontWeight: FontWeight.w600,
-                              ),
-                            ),
-                            const SizedBox(height: 8),
-                            _infoRow(
-                              context,
-                              s.completed,
-                              '${app.completedLevels}/${kLevels.length}',
-                            ),
-                            _infoRow(
-                              context,
-                              s.unlocked,
-                              '${s.level} ${app.unlockedLevel.value}',
-                            ),
-                            _infoRow(context, s.coins, '${app.coins.value}'),
-                            _infoRow(
-                              context,
-                              s.totalStars,
-                              '${app.totalStars}/${kLevels.length * 3}',
-                            ),
-                            const Divider(height: 24),
-                            Text(
-                              s.aboutBody,
-                              style: TextStyle(color: p.muted, fontSize: 14),
-                            ),
-                            const SizedBox(height: 8),
-                            _infoRow(context, s.version, 'v1.0.0+8'),
-                          ],
-                        ),
-                      ),
-                      const SizedBox(height: 24),
-                      AppButton(
-                        label: s.resetProgress,
-                        icon: Icons.delete_outline,
-                        danger: true,
-                        onPressed: () => _confirmReset(context),
-                      ),
+                    ),
+                    const SizedBox(height: 24),
+                    AppButton(
+                      label: s.resetProgress,
+                      icon: Icons.delete_outline,
+                      danger: true,
+                      onPressed: () => _confirmReset(context),
+                    ),
                     ],
                   ),
                 ),

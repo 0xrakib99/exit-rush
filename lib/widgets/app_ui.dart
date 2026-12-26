@@ -53,14 +53,13 @@ class AppPalette {
     board: Color(0xFF191D20),
     progressTrack: Color(0xFF2B3035),
     arrowPalette: [
-      Color(0xFFFF5A5A),
-      Color(0xFF3DDC68),
-      Color(0xFF29C7E8),
-      Color(0xFFFFC93C),
-      Color(0xFF9B6BFF),
-      Color(0xFFFF6FAE),
-      Color(0xFFFF8A3C),
-      Color(0xFF4A90FF),
+      Color(0xFFF2F2F2),
+      Color(0xFFF2F2F2),
+      Color(0xFFF2F2F2),
+      Color(0xFFF2F2F2),
+      Color(0xFFFF4D4D),
+      Color(0xFFF2F2F2),
+      Color(0xFFF2F2F2),
     ],
   );
 
@@ -80,14 +79,13 @@ class AppPalette {
     board: Color(0xFFFFFFFF),
     progressTrack: Color(0xFFDDE3E6),
     arrowPalette: [
-      Color(0xFFD93A3A),
-      Color(0xFF1FA84F),
-      Color(0xFF0E9BB5),
-      Color(0xFFD99A00),
-      Color(0xFF7A4FE0),
-      Color(0xFFE04A8A),
-      Color(0xFFE06A1A),
-      Color(0xFF2B6FE0),
+      Color(0xFF111111),
+      Color(0xFF111111),
+      Color(0xFF111111),
+      Color(0xFF111111),
+      Color(0xFFE53935),
+      Color(0xFF111111),
+      Color(0xFF111111),
     ],
   );
 }

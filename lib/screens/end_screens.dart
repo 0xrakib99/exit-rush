@@ -181,7 +181,10 @@ class CompleteScreen extends StatelessWidget {
                 const SizedBox(height: 6),
                 Text(
                   '${s.level} $levelNumber',
-                  style: TextStyle(color: p.muted, fontSize: 15),
+                  style: TextStyle(
+                    color: p.muted,
+                    fontSize: 15,
+                  ),
                 ),
                 const SizedBox(height: 14),
                 Row(
@@ -191,7 +194,9 @@ class CompleteScreen extends StatelessWidget {
                       Icon(
                         Icons.star,
                         size: 44,
-                        color: i < stars ? p.gold : p.border,
+                        color: i < stars
+                            ? p.gold
+                            : p.border,
                       ),
                   ],
                 ),
@@ -209,7 +214,11 @@ class CompleteScreen extends StatelessWidget {
                   child: Row(
                     mainAxisAlignment: MainAxisAlignment.center,
                     children: [
-                      Icon(Icons.timer_outlined, color: p.accent, size: 20),
+                      Icon(
+                        Icons.timer_outlined,
+                        color: p.accent,
+                        size: 20,
+                      ),
                       const SizedBox(width: 6),
                       Text(
                         '${s.time}: ${formatElapsedMs(completionTimeMs)}',
@@ -230,7 +239,10 @@ class CompleteScreen extends StatelessWidget {
                     child: Text(
                       '${s.bestTime}: ${formatElapsedMs(bestTimeMs!)}',
                       key: const ValueKey('complete-best-time'),
-                      style: TextStyle(color: p.muted, fontSize: 15),
+                      style: TextStyle(
+                        color: p.muted,
+                        fontSize: 15,
+                      ),
                     ),
                   ),
                 ],
@@ -256,11 +268,18 @@ class CompleteScreen extends StatelessWidget {
                     child: Row(
                       mainAxisAlignment: MainAxisAlignment.center,
                       children: [
-                        Icon(Icons.workspace_premium, color: p.gold, size: 20),
+                        Icon(
+                          Icons.workspace_premium,
+                          color: p.gold,
+                          size: 20,
+                        ),
                         const SizedBox(width: 6),
                         Text(
                           '${s.crownBonus}: +$crownBonus',
-                          style: TextStyle(color: p.text, fontSize: 16),
+                          style: TextStyle(
+                            color: p.text,
+                            fontSize: 16,
+                          ),
                         ),
                       ],
                     ),
@@ -394,7 +413,10 @@ class GameOverScreen extends StatelessWidget {
                 Text(
                   s.gameOverBody,
                   textAlign: TextAlign.center,
-                  style: TextStyle(color: p.muted, fontSize: 15),
+                  style: TextStyle(
+                    color: p.muted,
+                    fontSize: 15,
+                  ),
                 ),
                 const SizedBox(height: 14),
                 Row(
@@ -402,7 +424,11 @@ class GameOverScreen extends StatelessWidget {
                   children: [
                     for (var i = 0; i < 3; i++) ...[
                       if (i > 0) const SizedBox(width: 6),
-                      Icon(Icons.favorite_border, size: 26, color: p.faint),
+                      Icon(
+                        Icons.favorite_border,
+                        size: 26,
+                        color: p.faint,
+                      ),
                     ],
                   ],
                 ),

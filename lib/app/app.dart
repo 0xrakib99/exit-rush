@@ -27,12 +27,12 @@ class ExitRushApp extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return GetMaterialApp(
-      title: 'EXIT RUSH',
-      debugShowCheckedModeBanner: false,
-      theme: _theme(AppPalette.light, Brightness.light),
-      darkTheme: _theme(AppPalette.dark, Brightness.dark),
-      themeMode: app.darkTheme.value ? ThemeMode.dark : ThemeMode.light,
-      home: SplashScreen(app: app, sound: sound),
+        title: 'EXIT RUSH',
+        debugShowCheckedModeBanner: false,
+        theme: _theme(AppPalette.light, Brightness.light),
+        darkTheme: _theme(AppPalette.dark, Brightness.dark),
+        themeMode: app.darkTheme.value ? ThemeMode.dark : ThemeMode.light,
+        home: SplashScreen(app: app, sound: sound),
     );
   }
 }

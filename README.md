@@ -48,7 +48,7 @@ the top-right gear on Home.
   (50/60/70/80/90/100/150), claimed from Home, balance on Home,
   complete screen and Settings
 - Game board: dotted grid (toggle), colourful arrows, stars and
-  settings gear on top, zoom slider (+/- and reset) at the bottom
+  settings gear on top, long tangled black/red arrows
 - Bangla + English UI, switchable in Settings
 - No demo data, no dead buttons: every control works
 
@@ -59,7 +59,7 @@ the top-right gear on Home.
   `lib/controllers`, `lib/services`, `lib/screens`, `lib/widgets`.
   Game rules live in a pure-Dart `GameSession` and level generation
   in `level_data.dart`, so everything is unit-tested.
-- Application ID: `com.rakib.exit_rush`, version `1.0.0+8`.
+- Application ID: `com.rakib.exit_rush`, version `1.0.0+9`.
 
 ## Run
 

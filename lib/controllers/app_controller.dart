@@ -12,8 +12,8 @@ class AppController extends GetxController {
   AppController(this._box) {
     darkTheme.value = _box.get(_kDarkTheme, defaultValue: true) as bool;
     sound.value = _box.get(_kSound, defaultValue: true) as bool;
-    soundVolume.value = (_box.get(_kSoundVolume, defaultValue: 1.0) as num)
-        .toDouble();
+    soundVolume.value =
+        (_box.get(_kSoundVolume, defaultValue: 1.0) as num).toDouble();
     vibration.value = _box.get(_kVibration, defaultValue: true) as bool;
     bangla.value = _box.get(_kBangla, defaultValue: false) as bool;
     showTimer.value = _box.get(_kShowTimer, defaultValue: true) as bool;

@@ -38,21 +38,24 @@ void main() {
         );
       }
       expect(kLevels.first.arrowCount, 50);
-      expect(kLevels.first.cols, 14);
-      expect(kLevels.first.rows, 18);
+      expect(kLevels.first.cols, 20);
+      expect(kLevels.first.rows, 26);
       expect(kLevels[99].arrowCount, 54);
-      expect(kLevels[100].arrowCount, 58);
-      expect(kLevels[199].arrowCount, 62);
-      expect(kLevels[200].arrowCount, 66);
-      expect(kLevels[299].arrowCount, 70);
-      expect(kLevels[299].cols, 16);
-      expect(kLevels[299].rows, 20);
+      expect(kLevels[100].arrowCount, 55);
+      expect(kLevels[199].arrowCount, 59);
+      expect(kLevels[200].arrowCount, 60);
+      expect(kLevels[299].arrowCount, 64);
+      expect(kLevels[299].cols, 22);
+      expect(kLevels[299].rows, 28);
     });
 
     for (final level in kLevels) {
       test('level ${level.number} (${level.difficulty.name}) is clearable', () {
         final arrows = generateLevel(level);
         expect(arrows.length, level.arrowCount);
+        // v9 long arrows: average length at least 4.5 cells.
+        final avgLen = arrows.fold<int>(0, (s, a) => s + a.cells.length) / arrows.length;
+        expect(avgLen, greaterThanOrEqualTo(4.5), reason: 'level ${level.number} arrows too short');
         // No two arrows share a cell; every cell is on the board.
         final seen = <GridPos>{};
         for (final a in arrows) {
